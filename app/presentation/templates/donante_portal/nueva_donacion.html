@@ -1,0 +1,756 @@
+{% extends "donante_portal/base_donante.html" %}
+
+{% block title %}{{ titulo }} - Portal del Donante{% endblock %}
+
+{% block content %}
+<!-- Selector de Tipo de Donación -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm border-0" id="card-monetaria" style="border-radius: 16px; cursor: pointer; transition: all 0.3s ease;">
+            <div class="card-body p-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="tipoDonacion" id="tipoMonetaria" value="monetaria" checked>
+                    <label class="form-check-label w-100" for="tipoMonetaria">
+                        <div class="d-flex align-items-center">
+                            <div class="p-3 rounded-3 me-3" style="background: linear-gradient(135deg, #22c55e 0%, #10b981 100%);">
+                                <i class="bi bi-cash-coin text-white" style="font-size: 32px;"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Donación Monetaria</h5>
+                                <p class="text-muted small mb-0">Efectivo o transferencia bancaria</p>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm border-0" id="card-especie" style="border-radius: 16px; cursor: pointer; transition: all 0.3s ease;">
+            <div class="card-body p-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="tipoDonacion" id="tipoEspecie" value="especie">
+                    <label class="form-check-label w-100" for="tipoEspecie">
+                        <div class="d-flex align-items-center">
+                            <div class="p-3 rounded-3 me-3" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+                                <i class="bi bi-box-seam text-white" style="font-size: 32px;"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Donación en Especie</h5>
+                                <p class="text-muted small mb-0">Alimentos, ropa, medicinas, etc.</p>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulario de Donación -->
+<div class="card shadow-sm border-0" style="border-radius: 16px;">
+    <div class="card-body p-4">
+        <form id="formDonacion">
+            <!-- Datos del Donante -->
+            <div class="mb-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-person-circle me-2" style="color: #6366f1;"></i>
+                    Tus Datos
+                </h5>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-semibold">Tipo de Donante *</label>
+                        <select class="form-select form-select-lg" id="tipoDonante" required>
+                            <option value="Persona">Persona</option>
+                            <option value="Empresa">Empresa</option>
+                            <option value="Organización">Organización</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-semibold">Tipo de Documento *</label>
+                        <select class="form-select form-select-lg" id="tipoDocumento" required>
+                            <option value="DNI">DNI</option>
+                            <option value="RUC">RUC</option>
+                            <option value="Pasaporte">Pasaporte</option>
+                            <option value="CE">Carné de Extranjería</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-semibold">Número de Documento *</label>
+                        <input type="text" class="form-control form-control-lg" id="numeroDocumento" required maxlength="20">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Nombre *</label>
+                        <input type="text" class="form-control form-control-lg" id="nombreDonante" required maxlength="100" placeholder="Nombre o Razón Social">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Apellido <span class="text-muted small">(Opcional para empresas)</span></label>
+                        <input type="text" class="form-control form-control-lg" id="apellidoDonante" maxlength="100">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-semibold">Correo Electrónico *</label>
+                        <input type="email" class="form-control form-control-lg" id="emailDonante" required maxlength="100">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-semibold">Teléfono *</label>
+                        <input type="tel" class="form-control form-control-lg" id="telefonoDonante" required maxlength="20" placeholder="999-999-999">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-semibold">Dirección *</label>
+                        <input type="text" class="form-control form-control-lg" id="direccionDonante" required maxlength="255" placeholder="Av. Lima 123, Distrito">
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Formulario para Donación Monetaria -->
+            <div id="formMonetaria">
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-cash-coin me-2" style="color: #22c55e;"></i>
+                    Detalles de la Donación Monetaria
+                </h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Campaña *</label>
+                        <select class="form-select form-select-lg" id="campanaId" required>
+                            <option value="">Cargando campañas...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Monto *</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text">S/</span>
+                            <input type="number" class="form-control" id="montoEfectivo" step="0.01" min="0" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Método de Recepción *</label>
+                        <select class="form-select form-select-lg" id="metodoRecepcion" required>
+                            <option value="">Selecciona...</option>
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Transferencia">Transferencia Bancaria</option>
+                            <option value="Deposito">Depósito en Cuenta</option>
+                            <option value="Yape">Yape</option>
+                            <option value="Plin">Plin</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Número de Transacción</label>
+                        <input type="text" class="form-control form-control-lg" id="idTransaccion" placeholder="Código de operación">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario para Donación en Especie -->
+            <div id="formEspecie" style="display: none;">
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-box-seam me-2" style="color: #3b82f6;"></i>
+                    Detalles de la Donación en Especie
+                </h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Campaña *</label>
+                        <select class="form-select form-select-lg" id="campanaIdEspecie" disabled>
+                            <option value="">Cargando campañas...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Tipo de Donación *</label>
+                        <select class="form-select form-select-lg" id="tipoDonacionEspecie" disabled>
+                            <option value="">Cargando tipos de donación...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Cantidad *</label>
+                        <input type="number" class="form-control form-control-lg" id="cantidad" step="0.01" min="0" disabled>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Unidad de Medida *</label>
+                        <select class="form-select form-select-lg" id="unidadMedida" disabled>
+                            <option value="">Selecciona...</option>
+                            <option value="unidades">Unidades</option>
+                            <option value="kg">Kilogramos (kg)</option>
+                            <option value="litros">Litros</option>
+                            <option value="cajas">Cajas</option>
+                            <option value="paquetes">Paquetes</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Fecha de Vencimiento</label>
+                        <input type="date" class="form-control form-control-lg" id="fechaVencimiento">
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label class="form-label fw-semibold">Descripción Detallada *</label>
+                        <textarea class="form-control form-control-lg" id="descripcionDetalle" rows="3" disabled placeholder="Describe los artículos que estás donando..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Información Adicional -->
+            <div class="mb-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-info-circle me-2" style="color: #f59e0b;"></i>
+                    Información Adicional (Opcional)
+                </h5>
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <label class="form-label fw-semibold">Observaciones</label>
+                        <textarea class="form-control form-control-lg" id="observaciones" rows="3" placeholder="Agrega cualquier comentario adicional..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="/" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-x-circle me-2"></i>Cancelar
+                </a>
+                <button type="submit" class="btn btn-lg shadow" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px 40px; border-radius: 10px; font-weight: 600;">
+                    <i class="bi bi-check-circle me-2"></i>Registrar Donación
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+#card-monetaria.active {
+    border: 3px solid #22c55e !important;
+    box-shadow: 0 10px 30px rgba(34, 197, 94, 0.3) !important;
+}
+
+#card-especie.active {
+    border: 3px solid #3b82f6 !important;
+    box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3) !important;
+}
+
+.form-control, .form-select {
+    border: 2px solid #424242 !important;
+    border-radius: 8px;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #E53935 !important;
+    box-shadow: 0 0 0 0.2rem rgba(229, 57, 53, 0.25) !important;
+}
+</style>
+
+<!-- SweetAlert2 para mensajes (cargar primero) -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+// Manejo del cambio de tipo de donación
+document.querySelectorAll('input[name="tipoDonacion"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const formMonetaria = document.getElementById('formMonetaria');
+        const formEspecie = document.getElementById('formEspecie');
+        const cardMonetaria = document.getElementById('card-monetaria');
+        const cardEspecie = document.getElementById('card-especie');
+        
+        if (this.value === 'monetaria') {
+            formMonetaria.style.display = 'block';
+            formEspecie.style.display = 'none';
+            cardMonetaria.classList.add('active');
+            cardEspecie.classList.remove('active');
+            
+            // Deshabilitar y quitar required de campos de especie
+            document.getElementById('campanaIdEspecie').required = false;
+            document.getElementById('campanaIdEspecie').disabled = true;
+            document.getElementById('tipoDonacionEspecie').required = false;
+            document.getElementById('tipoDonacionEspecie').disabled = true;
+            document.getElementById('cantidad').required = false;
+            document.getElementById('cantidad').disabled = true;
+            document.getElementById('unidadMedida').required = false;
+            document.getElementById('unidadMedida').disabled = true;
+            document.getElementById('descripcionDetalle').required = false;
+            document.getElementById('descripcionDetalle').disabled = true;
+            
+            // Habilitar y agregar required a campos monetarios
+            document.getElementById('campanaId').required = true;
+            document.getElementById('campanaId').disabled = false;
+            document.getElementById('montoEfectivo').required = true;
+            document.getElementById('montoEfectivo').disabled = false;
+            document.getElementById('metodoRecepcion').required = true;
+            document.getElementById('metodoRecepcion').disabled = false;
+        } else {
+            formMonetaria.style.display = 'none';
+            formEspecie.style.display = 'block';
+            cardMonetaria.classList.remove('active');
+            cardEspecie.classList.add('active');
+            
+            // Habilitar y agregar required a campos de especie
+            document.getElementById('campanaIdEspecie').required = true;
+            document.getElementById('campanaIdEspecie').disabled = false;
+            document.getElementById('tipoDonacionEspecie').required = true;
+            document.getElementById('tipoDonacionEspecie').disabled = false;
+            document.getElementById('cantidad').required = true;
+            document.getElementById('cantidad').disabled = false;
+            document.getElementById('unidadMedida').required = true;
+            document.getElementById('unidadMedida').disabled = false;
+            document.getElementById('descripcionDetalle').required = true;
+            document.getElementById('descripcionDetalle').disabled = false;
+            
+            // Deshabilitar y quitar required de campos monetarios
+            document.getElementById('campanaId').required = false;
+            document.getElementById('campanaId').disabled = true;
+            document.getElementById('montoEfectivo').required = false;
+            document.getElementById('montoEfectivo').disabled = true;
+            document.getElementById('metodoRecepcion').required = false;
+            document.getElementById('metodoRecepcion').disabled = true;
+        }
+    });
+});
+
+// Activar card inicial y configurar estado inicial
+document.getElementById('card-monetaria').classList.add('active');
+// Deshabilitar campos de especie por defecto
+document.getElementById('campanaIdEspecie').disabled = true;
+document.getElementById('tipoDonacionEspecie').disabled = true;
+document.getElementById('cantidad').disabled = true;
+document.getElementById('unidadMedida').disabled = true;
+document.getElementById('descripcionDetalle').disabled = true;
+
+// Cargar tipos de donación desde la base de datos
+async function cargarTiposDonacion() {
+    try {
+        const response = await fetch('/api/tipos-donacion');
+        const data = await response.json();
+        
+        if (data.success) {
+            // Llenar select de donaciones en especie
+            const selectEspecie = document.getElementById('tipoDonacionEspecie');
+            selectEspecie.innerHTML = '<option value="">Selecciona...</option>';
+            
+            if (data.data.especie && data.data.especie.length > 0) {
+                data.data.especie.forEach(tipo => {
+                    const option = document.createElement('option');
+                    option.value = tipo.id;
+                    option.textContent = tipo.nombre + (tipo.descripcion ? ' - ' + tipo.descripcion : '');
+                    selectEspecie.appendChild(option);
+                });
+            } else {
+                selectEspecie.innerHTML = '<option value="">No hay tipos disponibles</option>';
+            }
+            
+            console.log('Tipos de donación cargados correctamente');
+        } else {
+            console.error('Error cargando tipos:', data.message);
+            document.getElementById('tipoDonacionEspecie').innerHTML = '<option value="">Error al cargar</option>';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('tipoDonacionEspecie').innerHTML = '<option value="">Error de conexión</option>';
+    }
+}
+
+// Cargar campañas activas desde la base de datos
+async function cargarCampanias() {
+    try {
+        const response = await fetch('/api/campanias-activas');
+        const data = await response.json();
+        
+        if (data.success) {
+            const selectCampaniaMonetaria = document.getElementById('campanaId');
+            const selectCampaniaEspecie = document.getElementById('campanaIdEspecie');
+            
+            selectCampaniaMonetaria.innerHTML = '<option value="">Selecciona una campaña...</option>';
+            selectCampaniaEspecie.innerHTML = '<option value="">Selecciona una campaña...</option>';
+            
+            if (data.data && data.data.length > 0) {
+                data.data.forEach(campania => {
+                    // Para monetaria
+                    const optionMonetaria = document.createElement('option');
+                    optionMonetaria.value = campania.Id_campania;
+                    optionMonetaria.textContent = campania.Nombre + (campania.Descripcion ? ' - ' + campania.Descripcion : '');
+                    selectCampaniaMonetaria.appendChild(optionMonetaria);
+                    
+                    // Para especie
+                    const optionEspecie = document.createElement('option');
+                    optionEspecie.value = campania.Id_campania;
+                    optionEspecie.textContent = campania.Nombre + (campania.Descripcion ? ' - ' + campania.Descripcion : '');
+                    selectCampaniaEspecie.appendChild(optionEspecie);
+                });
+                
+                // Seleccionar primera campaña por defecto
+                selectCampaniaMonetaria.selectedIndex = 1;
+                selectCampaniaEspecie.selectedIndex = 1;
+            } else {
+                // Si no hay campañas, usar campaña por defecto ID 2
+                selectCampaniaMonetaria.innerHTML = '<option value="2" selected>Ayuda General</option>';
+                selectCampaniaEspecie.innerHTML = '<option value="2" selected>Ayuda General</option>';
+            }
+            
+            console.log('Campañas cargadas correctamente');
+        } else {
+            // Usar campaña por defecto si falla
+            document.getElementById('campanaId').innerHTML = '<option value="2" selected>Ayuda General</option>';
+            document.getElementById('campanaIdEspecie').innerHTML = '<option value="2" selected>Ayuda General</option>';
+        }
+    } catch (error) {
+        console.error('Error cargando campañas:', error);
+        // Usar campaña por defecto si hay error
+        document.getElementById('campanaId').innerHTML = '<option value="2" selected>Ayuda General</option>';
+        document.getElementById('campanaIdEspecie').innerHTML = '<option value="2" selected>Ayuda General</option>';
+    }
+}
+
+// Cargar tipos y campañas al iniciar la página
+console.log('=== INICIALIZANDO PÁGINA ===');
+console.log('SweetAlert2 disponible:', typeof Swal !== 'undefined');
+cargarTiposDonacion();
+cargarCampanias();
+
+// Manejar cambio de tipo de donante (mostrar/ocultar apellido)
+document.getElementById('tipoDonante').addEventListener('change', function() {
+    const apellidoField = document.getElementById('apellidoDonante');
+    const apellidoLabel = apellidoField.previousElementSibling;
+    
+    if (this.value === 'Empresa' || this.value === 'Organización') {
+        apellidoField.required = false;
+        apellidoLabel.innerHTML = 'Apellido <span class="text-muted small">(Opcional para ' + this.value + 's)</span>';
+    } else {
+        apellidoField.required = true;
+        apellidoLabel.innerHTML = 'Apellido *';
+    }
+});
+
+// Manejar cambio de tipo de documento (validar longitud)
+document.getElementById('tipoDocumento').addEventListener('change', function() {
+    const numeroDocInput = document.getElementById('numeroDocumento');
+    
+    if (this.value === 'DNI') {
+        numeroDocInput.maxLength = 8;
+        numeroDocInput.placeholder = '12345678';
+    } else if (this.value === 'RUC') {
+        numeroDocInput.maxLength = 11;
+        numeroDocInput.placeholder = '20123456789';
+    } else if (this.value === 'Pasaporte') {
+        numeroDocInput.maxLength = 20;
+        numeroDocInput.placeholder = 'ABC123456';
+    } else if (this.value === 'CE') {
+        numeroDocInput.maxLength = 20;
+        numeroDocInput.placeholder = '001234567';
+    }
+});
+
+// Envío del formulario
+document.getElementById('formDonacion').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    console.log('=== INICIANDO REGISTRO DE DONACIÓN ===');
+    
+    // Verificar que Swal esté disponible
+    if (typeof Swal === 'undefined') {
+        alert('Error: Sistema de mensajes no disponible. Recarga la página.');
+        return;
+    }
+    
+    const tipoSeleccionado = document.querySelector('input[name="tipoDonacion"]:checked').value;
+    console.log('Tipo seleccionado:', tipoSeleccionado);
+    
+    const btnSubmit = e.target.querySelector('button[type="submit"]');
+    const btnTextoOriginal = btnSubmit.innerHTML;
+    
+    // Validar campos según tipo de donación
+    try {
+        if (tipoSeleccionado === 'monetaria') {
+            const campanaId = document.getElementById('campanaId').value;
+            const monto = document.getElementById('montoEfectivo').value;
+            const metodo = document.getElementById('metodoRecepcion').value;
+            
+            if (!campanaId || !monto || !metodo) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Campos Incompletos',
+                    text: 'Por favor, completa todos los campos requeridos de la donación monetaria (campaña, monto y método de pago).'
+                });
+                return;
+            }
+            
+            if (parseFloat(monto) <= 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Monto Inválido',
+                    text: 'El monto debe ser mayor a 0.'
+                });
+                return;
+            }
+        } else {
+            const campanaId = document.getElementById('campanaIdEspecie').value;
+            const tipoDonacion = document.getElementById('tipoDonacionEspecie').value;
+            const cantidad = document.getElementById('cantidad').value;
+            const unidad = document.getElementById('unidadMedida').value;
+            const descripcion = document.getElementById('descripcionDetalle').value;
+            
+            if (!campanaId || !tipoDonacion || !cantidad || !unidad || !descripcion) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Campos Incompletos',
+                    text: 'Por favor, completa todos los campos requeridos de la donación en especie (campaña, tipo, cantidad, unidad y descripción).'
+                });
+                return;
+            }
+            
+            if (parseFloat(cantidad) <= 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Cantidad Inválida',
+                    text: 'La cantidad debe ser mayor a 0.'
+                });
+                return;
+            }
+            
+            if (descripcion.trim().length < 10) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Descripción Incompleta',
+                    text: 'Por favor, describe con más detalle los artículos que estás donando (mínimo 10 caracteres).'
+                });
+                return;
+            }
+        }
+    } catch (validationError) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error de Validación',
+            text: 'Verifica que todos los campos estén correctamente llenados.'
+        });
+        return;
+    }
+    
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Registrando...';
+    
+    try {
+        // PASO 1: Buscar o crear donante
+        const tipoDonante = document.getElementById('tipoDonante').value.trim();
+        const tipoDocumento = document.getElementById('tipoDocumento').value.trim();
+        const numeroDocumento = document.getElementById('numeroDocumento').value.trim();
+        const nombre = document.getElementById('nombreDonante').value.trim();
+        const apellido = document.getElementById('apellidoDonante').value.trim();
+        const email = document.getElementById('emailDonante').value.trim();
+        const telefono = document.getElementById('telefonoDonante').value.trim();
+        const direccion = document.getElementById('direccionDonante').value.trim();
+        
+        // Validar datos del donante
+        if (!tipoDonante || !tipoDocumento || !numeroDocumento || !nombre || !email || !telefono || !direccion) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Datos Incompletos',
+                text: 'Por favor, completa todos los campos requeridos (*) de tus datos personales.'
+            });
+            btnSubmit.disabled = false;
+            btnSubmit.innerHTML = btnTextoOriginal;
+            return;
+        }
+        
+        // Validar formato de documento
+        if (tipoDocumento === 'DNI' && numeroDocumento.length !== 8) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'DNI Inválido',
+                text: 'El DNI debe tener 8 dígitos.'
+            });
+            btnSubmit.disabled = false;
+            btnSubmit.innerHTML = btnTextoOriginal;
+            return;
+        }
+        
+        if (tipoDocumento === 'RUC' && numeroDocumento.length !== 11) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'RUC Inválido',
+                text: 'El RUC debe tener 11 dígitos.'
+            });
+            btnSubmit.disabled = false;
+            btnSubmit.innerHTML = btnTextoOriginal;
+            return;
+        }
+        
+        console.log('Buscando/creando donante:', { tipoDonante, tipoDocumento, numeroDocumento, nombre, apellido });
+        
+        let donanteId;
+        
+        // Buscar donante por documento
+        const busquedaResponse = await fetch('/api/buscar-donante', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ numero_documento: numeroDocumento })
+        });
+        
+        const busquedaResult = await busquedaResponse.json();
+        
+        if (busquedaResult.success && busquedaResult.donante) {
+            donanteId = busquedaResult.donante.id;
+            console.log('Donante existente encontrado, ID:', donanteId);
+        } else {
+            // Crear nuevo donante
+            console.log('Creando nuevo donante...');
+            
+            const crearDonanteResponse = await fetch('/api/crear-donante', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    tipo_donante: tipoDonante,
+                    tipo_documento: tipoDocumento,
+                    numero_documento: numeroDocumento,
+                    nombre: nombre,
+                    apellido: apellido || null,
+                    email: email,
+                    telefono: telefono,
+                    direccion: direccion
+                })
+            });
+            
+            const crearDonanteResult = await crearDonanteResponse.json();
+            
+            if (crearDonanteResult.success) {
+                donanteId = crearDonanteResult.donante_id;
+                console.log('Nuevo donante creado, ID:', donanteId);
+            } else {
+                throw new Error(crearDonanteResult.message || 'No se pudo crear el donante');
+            }
+        }
+        
+        // PASO 2: Crear la donación con el donante_id obtenido
+        let datos = {
+            donante_id: donanteId,
+            campana_id: parseInt(document.getElementById('campanaId').value),
+            observaciones: document.getElementById('observaciones').value || '',
+            usuario_registro: 'Portal Donante'
+        };
+        
+        let endpoint = '';
+        
+        if (tipoSeleccionado === 'monetaria') {
+            datos.monto = parseFloat(document.getElementById('montoEfectivo').value);
+            
+            datos.metodo_pago = document.getElementById('metodoRecepcion').value;
+            datos.comprobante = document.getElementById('idTransaccion').value || null;
+            endpoint = '/api/registrar-donacion-monetaria';
+        } else {
+            datos.almacen_id = 1; // Almacén por defecto
+            // Obtener el VALOR del select (no el texto), que debe coincidir con restricción CHECK
+            const tipoSelect = document.getElementById('tipoDonacionEspecie');
+            const tipoTexto = tipoSelect.options[tipoSelect.selectedIndex].text;
+            
+            // Extraer solo el nombre del tipo (antes del guion)
+            // Ej: "Víveres - Alimentos" -> "Víveres"
+            datos.tipo = tipoTexto.split(' -')[0].trim();
+            
+            // VALIDAR que el tipo sea uno de los permitidos por la restricción CHECK
+            const tiposPermitidos = ['Víveres', 'Ropa', 'Medicinas', 'Equipos', 'Otros'];
+            if (!tiposPermitidos.includes(datos.tipo)) {
+                console.warn('Tipo no válido:', datos.tipo, '- usando Otros');
+                datos.tipo = 'Otros';
+            }
+            
+            console.log('Tipo de donación en especie:', datos.tipo);
+            
+            // Mapear tipos de donación a categorías de BIEN
+            const categoriaMap = {
+                'Víveres': 'Alimento',
+                'Ropa': 'Vestimenta',
+                'Medicinas': 'Medicina',
+                'Equipos': 'Construcción',
+                'Otros': 'Otro'
+            };
+            
+            // Mapear unidades de medida a formato de base de datos
+            const unidadMap = {
+                'unidades': 'Unidad',
+                'kg': 'Kg',
+                'litros': 'Lt',
+                'cajas': 'Caja',
+                'paquetes': 'Paquete'
+            };
+            
+            const categoria = categoriaMap[datos.tipo] || 'Otro';
+            const unidadMedidaForm = document.getElementById('unidadMedida').value;
+            const unidadMedida = unidadMap[unidadMedidaForm] || 'Unidad';
+            
+            datos.bienes = [{
+                categoria: categoria,
+                nombre: document.getElementById('descripcionDetalle').value.trim(),
+                cantidad: parseFloat(document.getElementById('cantidad').value),
+                unidad_medida: unidadMedida,
+                valor_estimado: 0,
+                fecha_vencimiento: document.getElementById('fechaVencimiento').value || null
+            }];
+            endpoint = '/api/registrar-donacion-especie';
+        }
+        
+        console.log('Enviando datos:', datos);
+        
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+        
+        const result = await response.json();
+        console.log('Respuesta del servidor:', result);
+        
+        if (response.ok && result.success) {
+            // Mostrar mensaje de éxito con SweetAlert2
+            await Swal.fire({
+                icon: 'success',
+                title: '¡Donación Registrada Exitosamente!',
+                html: `
+                    <p class="mb-3">${result.message}</p>
+                    <p class="text-muted small">ID de Donación: <strong>#${result.donacion_id}</strong></p>
+                `,
+                confirmButtonText: 'Ver Mis Donaciones',
+                showCancelButton: true,
+                cancelButtonText: 'Hacer Otra Donación',
+                confirmButtonColor: '#22c55e',
+                cancelButtonColor: '#6366f1'
+            }).then((resultado) => {
+                if (resultado.isConfirmed) {
+                    window.location.href = '/mis-donaciones';
+                } else {
+                    window.location.reload();
+                }
+            });
+        } else {
+            throw new Error(result.message || 'Error desconocido al registrar la donación');
+        }
+    } catch (error) {
+        console.error('Error al registrar donación:', error);
+        
+        // Mostrar mensaje de error detallado
+        Swal.fire({
+            icon: 'error',
+            title: 'No se pudo Registrar la Donación',
+            html: `
+                <p class="mb-2">Ha ocurrido un error al procesar tu donación:</p>
+                <p class="text-danger small"><strong>${error.message}</strong></p>
+                <p class="text-muted small mt-3">Por favor, verifica los datos e intenta nuevamente.</p>
+            `,
+            confirmButtonText: 'Entendido',
+            confirmButtonColor: '#ef4444'
+        });
+        
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = btnTextoOriginal;
+    }
+});
+
+// Cargar parámetros de URL (si viene de dashboard)
+const urlParams = new URLSearchParams(window.location.search);
+const tipoParam = urlParams.get('tipo');
+if (tipoParam === 'especie') {
+    document.getElementById('tipoEspecie').click();
+}
+
+// Verificar que SweetAlert2 esté cargado
+if (typeof Swal === 'undefined') {
+    console.error('SweetAlert2 no está cargado!');
+    alert('Error: Librería de mensajes no disponible. Por favor recarga la página.');
+}
+</script>
+{% endblock %}

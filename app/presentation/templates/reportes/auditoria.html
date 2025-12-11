@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Auditoría de Donaciones - Portal Administrador{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auditoria-container {
+        padding: var(--spacing-lg);
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--spacing-md);
+        margin-bottom: var(--spacing-xl);
+    }
+    
+    .stat-card {
+        background: var(--surface);
+        padding: var(--spacing-lg);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--gray-200);
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .stat-number {
+        font-size: var(--font-size-2xl);
+        font-weight: 700;
+        color: var(--red-600);
+        margin-bottom: var(--spacing-xs);
+    }
+    
+    .stat-label {
+        font-size: var(--font-size-sm);
+        color: var(--gray-600);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .auditoria-table {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+    }
+    
+    .auditoria-table table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .auditoria-table th {
+        background: linear-gradient(180deg, var(--red-500), var(--red-600));
+        color: #000000;
+        padding: var(--spacing-md);
+        text-align: left;
+        font-weight: 600;
+        font-size: var(--font-size-sm);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .auditoria-table td {
+        padding: var(--spacing-md);
+        border-bottom: 1px solid var(--gray-200);
+        font-size: var(--font-size-sm);
+    }
+    
+    .auditoria-table tr:hover {
+        background: var(--red-50);
+    }
+    
+    .badge {
+        display: inline-block;
+        padding: var(--spacing-xs) var(--spacing-sm);
+        border-radius: var(--radius-md);
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .badge-insert {
+        background: #E8F5E9;
+        color: #2E7D32;
+    }
+    
+    .badge-update {
+        background: #FFF3E0;
+        color: #EF6C00;
+    }
+    
+    .badge-delete {
+        background: #FFEBEE;
+        color: #C62828;
+    }
+    
+    .loading {
+        text-align: center;
+        padding: var(--spacing-xl);
+        color: var(--gray-500);
+    }
+    
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--spacing-xl);
+    }
+    
+    .header-title {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md);
+    }
+    
+    .header-title i {
+        font-size: 2rem;
+        color: var(--red-500);
+    }
+    
+    .refresh-btn {
+        background: var(--red-500);
+        color: white;
+        border: none;
+        padding: var(--spacing-sm) var(--spacing-lg);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .refresh-btn:hover {
+        background: var(--red-700);
+        box-shadow: var(--shadow-md);
+        transform: translateY(-1px);
+    }
+    
+    .amount-change {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+    }
+    
+    .amount-before {
+        color: var(--gray-500);
+        text-decoration: line-through;
+    }
+    
+    .amount-after {
+        color: var(--red-600);
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auditoria-container">
+    <div class="header-section">
+        <div class="header-title">
+            <i class="fas fa-shield-alt"></i>
+            <div>
+                <h1>Auditoría de Donaciones</h1>
+                <p style="color: var(--gray-600); margin-top: var(--spacing-xs);">
+                    Registro automático generado por TRIGGERS de la base de datos
+                </p>
+            </div>
+        </div>
+        <button class="refresh-btn" onclick="cargarDatos()">
+            <i class="fas fa-sync-alt"></i>
+            Actualizar
+        </button>
+    </div>
+    
+    <!-- Estadísticas -->
+    <div class="stats-grid" id="estadisticas">
+        <div class="stat-card">
+            <div class="stat-number" id="total-registros">-</div>
+            <div class="stat-label">Total Registros</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="total-inserts" style="color: #2E7D32;">-</div>
+            <div class="stat-label">Inserciones</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="total-updates" style="color: #EF6C00;">-</div>
+            <div class="stat-label">Actualizaciones</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="total-deletes" style="color: #C62828;">-</div>
+            <div class="stat-label">Eliminaciones</div>
+        </div>
+    </div>
+    
+    <!-- Tabla de auditoría -->
+    <div class="auditoria-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Operación</th>
+                    <th>Donación</th>
+                    <th>Donante</th>
+                    <th>Campaña</th>
+                    <th>Monto Anterior</th>
+                    <th>Monto Nuevo</th>
+                    <th>Estado</th>
+                    <th>Usuario</th>
+                    <th>Fecha/Hora</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-auditoria">
+                <tr>
+                    <td colspan="10" class="loading">
+                        <i class="fas fa-spinner fa-spin"></i> Cargando registros de auditoría...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function cargarEstadisticas() {
+        try {
+            const response = await fetch('/reportes/auditoria/api/estadisticas');
+            const result = await response.json();
+            
+            if (result.success) {
+                const data = result.data;
+                document.getElementById('total-registros').textContent = data.total_registros || 0;
+                document.getElementById('total-inserts').textContent = data.total_inserts || 0;
+                document.getElementById('total-updates').textContent = data.total_updates || 0;
+                document.getElementById('total-deletes').textContent = data.total_deletes || 0;
+            }
+        } catch (error) {
+            console.error('Error cargando estadísticas:', error);
+        }
+    }
+    
+    async function cargarAuditoria() {
+        try {
+            const response = await fetch('/reportes/auditoria/api/donaciones?limit=100');
+            const result = await response.json();
+            
+            const tbody = document.getElementById('tabla-auditoria');
+            
+            if (result.success && result.data.length > 0) {
+                tbody.innerHTML = result.data.map(reg => `
+                    <tr>
+                        <td>${reg.id_auditoria}</td>
+                        <td>
+                            <span class="badge badge-${reg.operacion.toLowerCase()}">
+                                ${reg.operacion}
+                            </span>
+                        </td>
+                        <td>#${reg.id_donacion}<br><small>${reg.tipo_donacion || '-'}</small></td>
+                        <td>${reg.nombre_donante || '-'}</td>
+                        <td>${reg.nombre_campania || '-'}</td>
+                        <td>
+                            ${reg.monto_anterior !== null ? `S/ ${reg.monto_anterior.toFixed(2)}` : '-'}
+                        </td>
+                        <td>
+                            ${reg.monto_nuevo !== null ? `<strong>S/ ${reg.monto_nuevo.toFixed(2)}</strong>` : '-'}
+                        </td>
+                        <td>
+                            ${reg.estado_anterior ? `${reg.estado_anterior} →` : ''} 
+                            <strong>${reg.estado_nuevo || '-'}</strong>
+                        </td>
+                        <td><small>${reg.usuario}</small></td>
+                        <td><small>${new Date(reg.fecha).toLocaleString('es-PE')}</small></td>
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="10" class="loading">No hay registros de auditoría</td></tr>';
+            }
+        } catch (error) {
+            console.error('Error cargando auditoría:', error);
+            document.getElementById('tabla-auditoria').innerHTML = 
+                '<tr><td colspan="10" class="loading" style="color: var(--red-600);">Error cargando datos</td></tr>';
+        }
+    }
+    
+    function cargarDatos() {
+        cargarEstadisticas();
+        cargarAuditoria();
+    }
+    
+    // Cargar al inicio
+    document.addEventListener('DOMContentLoaded', cargarDatos);
+    
+    // Auto-refresh cada 30 segundos
+    setInterval(cargarDatos, 30000);
+</script>
+{% endblock %}

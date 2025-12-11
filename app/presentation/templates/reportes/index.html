@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - Sistema Cáritas{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2><i class="bi bi-file-earmark-bar-graph"></i> {{ titulo }}</h2>
+            <p class="text-muted">Consulta y genera reportes del sistema</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Reporte por Período -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar-range"></i> Reporte por Período</h5>
+                </div>
+                <div class="card-body">
+                    <p>Genera un reporte de donaciones y entregas en un rango de fechas específico.</p>
+                    <form action="/reportes/periodo" method="GET">
+                        <div class="mb-3">
+                            <label class="form-label">Fecha Inicio</label>
+                            <input type="date" name="fecha_inicio" class="form-control" value="2024-12-01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fecha Fin</label>
+                            <input type="date" name="fecha_fin" class="form-control" value="2024-12-31" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-file-earmark-pdf"></i> Generar Reporte
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reporte de Transparencia -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-shield-check"></i> Reporte de Transparencia</h5>
+                </div>
+                <div class="card-body">
+                    <p>Visualiza un reporte completo de todas las donaciones recibidas y su uso.</p>
+                    <a href="/reportes/transparencia" class="btn btn-success w-100">
+                        <i class="bi bi-eye"></i> Ver Reporte de Transparencia
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas Generales -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-graph-up"></i> Estadísticas Generales</h5>
+                </div>
+                <div class="card-body">
+                    <p>Consulta estadísticas generales del sistema.</p>
+                    <button class="btn btn-info w-100" onclick="cargarEstadisticas()">
+                        <i class="bi bi-graph-up-arrow"></i> Ver Estadísticas
+                    </button>
+                    <div id="estadisticas" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reporte por Campaña -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-flag"></i> Reporte por Campaña</h5>
+                </div>
+                <div class="card-body">
+                    <p>Genera un reporte específico de una campaña de donaciones.</p>
+                    <form action="/reportes/campana/" method="GET" onsubmit="return validarCampana(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Seleccionar Campaña</label>
+                            {% if campanias and campanias|length > 0 %}
+                            <select id="campana_id" name="campana_id" class="form-select" required>
+                                <option value="">-- Seleccione una campaña --</option>
+                                {% for campana in campanias %}
+                                <option value="{{ campana.get('Id_campania') }}">
+                                    #{{ campana.get('Id_campania') }} - {{ campana.get('Nombre', 'Sin nombre') }}
+                                    {% if campana.get('Estado') == 1 %}
+                                        <span class="badge bg-success">Activa</span>
+                                    {% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            {% else %}
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> No hay campañas disponibles.
+                            </div>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100" {% if not campanias or campanias|length == 0 %}disabled{% endif %}>
+                            <i class="bi bi-file-earmark-text"></i> Generar Reporte
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumen Rápido -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-speedometer2"></i> Resumen del Sistema</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h3 class="text-primary"><i class="bi bi-gift"></i></h3>
+                                    <h4 id="total-donaciones">0</h4>
+                                    <p class="text-muted">Total Donaciones</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h3 class="text-success"><i class="bi bi-cash-stack"></i></h3>
+                                    <h4 id="monto-total">S/ 0.00</h4>
+                                    <p class="text-muted">Monto Total</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h3 class="text-info"><i class="bi bi-people"></i></h3>
+                                    <h4 id="total-beneficiarios">0</h4>
+                                    <p class="text-muted">Beneficiarios</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h3 class="text-warning"><i class="bi bi-box-seam"></i></h3>
+                                    <h4 id="total-entregas">0</h4>
+                                    <p class="text-muted">Entregas</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function validarCampana(event) {
+    event.preventDefault();
+    const campanaId = document.getElementById('campana_id').value;
+    window.location.href = `/reportes/campana/${campanaId}`;
+    return false;
+}
+
+function cargarEstadisticas() {
+    fetch('/reportes/api/estadisticas')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('total-donaciones').textContent = data.data.total_donaciones || 0;
+                document.getElementById('monto-total').textContent = 'S/ ' + (data.data.monto_total || 0).toFixed(2);
+                document.getElementById('total-beneficiarios').textContent = data.data.beneficiarios_activos || 0;
+                document.getElementById('total-entregas').textContent = data.data.entregas_realizadas || 0;
+                
+                const div = document.getElementById('estadisticas');
+                div.innerHTML = `
+                    <div class="alert alert-success">
+                        <strong>Estadísticas cargadas correctamente</strong>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al cargar estadísticas');
+        });
+}
+
+// Cargar estadísticas al inicio
+document.addEventListener('DOMContentLoaded', cargarEstadisticas);
+</script>
+{% endblock %}

@@ -1,0 +1,252 @@
+{% extends "donante_portal/base_donante.html" %}
+
+{% block title %}{{ titulo }} - Portal del Donante{% endblock %}
+
+{% block content %}
+<!-- Botón Principal: Nueva Donación -->
+<div class="mb-5">
+    <div class="card shadow-lg border-0" style="background: linear-gradient(135deg,  #E53935 100%); border-radius: 20px; overflow: hidden;">
+        <div class="card-body p-5">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h2 class="text-white fw-bold mb-3">
+                        <i class="bi bi-gift-fill me-3"></i>
+                        ¿Quieres hacer una donación?
+                    </h2>
+                    <p class="text-white mb-4 fs-5">
+                        Tu apoyo hace la diferencia. Registra tu donación de manera rápida y segura.
+                    </p>
+                    <a href="/nueva-donacion" class="btn btn-light btn-lg shadow" style="border-radius: 12px; padding: 15px 40px; font-weight: 600;">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Registrar Nueva Donación
+                    </a>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <i class="bi bi-heart-fill" style="font-size: 150px; color: rgba(255,255,255,0.2);"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tarjetas de Opciones -->
+<div class="row g-4 mb-5">
+    <!-- Donación Monetaria -->
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100" style="border-radius: 16px; transition: all 0.3s ease; cursor: pointer;" onclick="window.location.href='/nueva-donacion?tipo=monetaria'">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-start mb-3">
+                    <div class="p-3 rounded-3 me-3" style="background: linear-gradient(135deg, #22c55e 0%, #10b981 100%);">
+                        <i class="bi bi-cash-coin text-white" style="font-size: 32px;"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h4 class="fw-bold mb-2">Donación Monetaria</h4>
+                        <p class="text-muted mb-3">Realiza una donación en efectivo o transferencia bancaria</p>
+                        <ul class="list-unstyled small text-muted">
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Efectivo en Soles o Dólares</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Transferencia Bancaria</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Recibo Inmediato</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <span class="btn btn-sm btn-outline-success">
+                        Donar Ahora <i class="bi bi-arrow-right ms-2"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donación en Especie -->
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100" style="border-radius: 16px; transition: all 0.3s ease; cursor: pointer;" onclick="window.location.href='/nueva-donacion?tipo=especie'">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-start mb-3">
+                    <div class="p-3 rounded-3 me-3" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+                        <i class="bi bi-box-seam text-white" style="font-size: 32px;"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h4 class="fw-bold mb-2">Donación en Especie</h4>
+                        <p class="text-muted mb-3">Dona alimentos, ropa, medicinas u otros artículos</p>
+                        <ul class="list-unstyled small text-muted">
+                            <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Alimentos no perecibles</li>
+                            <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Ropa y calzado</li>
+                            <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Medicinas y útiles escolares</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <span class="btn btn-sm btn-outline-primary">
+                        Donar Ahora <i class="bi bi-arrow-right ms-2"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mis Donaciones Recientes -->
+<div class="card shadow-sm border-0 mb-5" style="border-radius: 16px;">
+    <div class="card-header bg-white border-0 pt-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="fw-bold mb-1">
+                    <i class="bi bi-clock-history me-2" style="color: #6366f1;"></i>
+                    Mis Donaciones Recientes
+                </h4>
+                <p class="text-muted mb-0 small">Historial de tus últimas contribuciones</p>
+            </div>
+            <a href="/mis-donaciones" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-eye me-2"></i>Ver Todas
+            </a>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div id="mis-donaciones-recientes">
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="text-muted mt-3">Cargando tus donaciones...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Información Útil -->
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100" style="border-radius: 16px;">
+            <div class="card-body p-4 text-center">
+                <div class="mb-3">
+                    <i class="bi bi-shield-check" style="font-size: 48px; color: #22c55e;"></i>
+                </div>
+                <h5 class="fw-bold mb-2">100% Seguro</h5>
+                <p class="text-muted small mb-0">Tus donaciones son registradas con total transparencia y seguridad</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100" style="border-radius: 16px;">
+            <div class="card-body p-4 text-center">
+                <div class="mb-3">
+                    <i class="bi bi-receipt" style="font-size: 48px; color: #3b82f6;"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Comprobantes</h5>
+                <p class="text-muted small mb-0">Recibe comprobantes oficiales por cada donación realizada</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100" style="border-radius: 16px;">
+            <div class="card-body p-4 text-center">
+                <div class="mb-3">
+                    <i class="bi bi-people-fill" style="font-size: 48px; color: #f59e0b;"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Impacto Real</h5>
+                <p class="text-muted small mb-0">Tu ayuda llega directamente a quienes más lo necesitan</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
+}
+
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+}
+</style>
+
+<script>
+// Cargar donaciones recientes del donante
+async function cargarMisDonaciones() {
+    try {
+        // TODO: Obtener donante_id de la sesión
+        const donanteId = 1; // Temporal
+        
+        const response = await fetch(`/api/mis-donaciones?limit=5`);
+        const data = await response.json();
+        
+        const contenedor = document.getElementById('mis-donaciones-recientes');
+        
+        if (data.success && data.data.length > 0) {
+            let html = '';
+            
+            data.data.forEach((donacion, index) => {
+                const esMomentaria = donacion.monto_efectivo && donacion.monto_efectivo > 0;
+                const icono = esMomentaria ? 'cash-coin' : 'box-seam';
+                const color = esMomentaria ? '#22c55e' : '#3b82f6';
+                const valor = esMomentaria 
+                    ? `S/ ${donacion.monto_efectivo.toFixed(2)}` 
+                    : `${donacion.cantidad} ${donacion.unidad_medida || 'unidades'}`;
+                
+                const estadoBadge = donacion.estado === 'Recibida' ? 'success' : 
+                                   donacion.estado === 'Distribuida' ? 'warning' : 'info';
+                
+                html += `
+                    <div class="border-bottom py-3 px-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center flex-grow-1">
+                                <div class="me-3" style="background: ${color}15; width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="bi bi-${icono} fs-4" style="color: ${color};"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1 fw-bold">${donacion.tipo_donacion || 'Donación'}</h6>
+                                    <p class="mb-0 text-muted small">
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        ${new Date(donacion.fecha_donacion).toLocaleDateString('es-ES', {year: 'numeric', month: 'long', day: 'numeric'})}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold fs-5" style="color: ${color};">${valor}</div>
+                                <span class="badge bg-${estadoBadge} mt-1">${donacion.estado || 'Registrada'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            contenedor.innerHTML = html;
+        } else {
+            contenedor.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox" style="font-size: 64px; color: #e5e7eb;"></i>
+                    <h5 class="text-muted mt-3 mb-2">No tienes donaciones registradas</h5>
+                    <p class="text-muted small mb-4">¡Comienza a hacer la diferencia hoy!</p>
+                    <a href="/nueva-donacion" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Registrar Mi Primera Donación
+                    </a>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('Error cargando donaciones:', error);
+        // Mostrar un mensaje genérico sin detalles técnicos
+        document.getElementById('mis-donaciones-recientes').innerHTML = `
+            <div class="text-center py-5">
+                <i class="bi bi-inbox" style="font-size: 64px; color: #e5e7eb;"></i>
+                <h5 class="text-muted mt-3 mb-2">Cargando donaciones...</h5>
+                <p class="text-muted small mb-0">Si las donaciones no aparecen, intenta recargar la página</p>
+            </div>
+        `;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    cargarMisDonaciones();
+});
+</script>
+{% endblock %}

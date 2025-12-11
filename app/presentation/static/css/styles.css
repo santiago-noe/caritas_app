@@ -1,0 +1,1007 @@
+/* ============================================
+   Sistema de Diseño - Cáritas
+   Estilo: Minimalista y Moderno
+   Color Principal: Rojo
+   ============================================ */
+
+:root {
+    /* Paleta Roja Principal */
+    --red-50: #FFEDEE;
+    --red-100: #FFD1CF;
+    --red-300: #FF8A80;
+    --red-500: #E53935;
+    --red-700: #C62828;
+    --red-900: #8E0000;
+    
+    /* Colores Acento */
+    --orange-500: #FF7043;
+    --teal-500: #26A69A;
+    --gold-400: #FFB74D;
+    
+    /* Neutros UI */
+    --gray-50: #FAFAFA;
+    --gray-100: #F5F5F5;
+    --gray-300: #E0E0E0;
+    --gray-500: #9E9E9E;
+    --gray-800: #424242;
+    
+    /* Superficie y Texto */
+    --bg: var(--gray-50);
+    --surface: #FFFFFF;
+    --text: var(--gray-800);
+    --muted: var(--gray-500);
+    
+    /* Colores Semánticos */
+    --primary-color: var(--red-500);
+    --primary-hover: var(--red-700);
+    --primary-light: var(--red-50);
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --info-color: var(--teal-500);
+    
+    /* Espaciado */
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    
+    /* Tipografía */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.25rem;
+    --font-size-2xl: 1.5rem;
+    
+    /* Bordes */
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+    
+    /* Sombras */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-sans);
+    background: linear-gradient(135deg, #FFFFFF 0%, #F5F5F5 100%);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+}
+
+/* ============================================
+   SIDEBAR LATERAL - Minimalista
+   ============================================ */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 260px;
+    background: linear-gradient(180deg, var(--red-500) 0%, var(--red-700) 100%);
+    padding: var(--spacing-xl) 0;
+    z-index: 1000;
+    box-shadow: var(--shadow-xl);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-header {
+    padding: var(--spacing-lg) var(--spacing-xl);
+    margin-bottom: var(--spacing-xl);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.sidebar-header h3 {
+    color: #FFFFFF;
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    letter-spacing: -0.02em;
+}
+
+.sidebar-header h3 i {
+    font-size: var(--font-size-2xl);
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar-menu li {
+    margin-bottom: var(--spacing-xs);
+}
+
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-md) var(--spacing-xl);
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    border-left: 3px solid transparent;
+    border-radius: 0;
+}
+
+.sidebar-menu a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    border-left-color: #FFFFFF;
+    padding-left: calc(var(--spacing-xl) + var(--spacing-xs));
+}
+
+.sidebar-menu a.active {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #FFFFFF;
+    border-left-color: #FFFFFF;
+    font-weight: 600;
+}
+
+.sidebar-menu a i {
+    margin-right: 15px;
+    font-size: 1.3rem;
+    width: 25px;
+    text-align: center;
+}
+
+/* ============================================
+   MAIN CONTENT
+   ============================================ */
+.main-content {
+    margin-left: 260px;
+    padding: 30px;
+    min-height: 100vh;
+}
+
+/* Topbar */
+.topbar {
+    background: linear-gradient(135deg, var(--red-500) 0%, var(--red-700) 100%);
+    padding: 20px 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.topbar-left h2 {
+    color: #FFFFFF;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.topbar-left p {
+    color: rgba(255, 255, 255, 0.9);
+    margin: 5px 0 0 0;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    color: #FFFFFF;
+}
+
+.user-info i {
+    font-size: 1.5rem;
+    color: #FFFFFF;
+}
+
+/* ============================================
+   CARDS
+/* ============================================
+   TARJETAS - Minimalistas
+   ============================================ */
+.card {
+    background-color: var(--surface);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--gray-300);
+}
+
+.card-header {
+    background: var(--primary-color);
+    color: #FFFFFF;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
+    border: none;
+    padding: var(--spacing-lg) var(--spacing-xl);
+    font-weight: 600;
+    font-size: var(--font-size-lg);
+    letter-spacing: -0.01em;
+}
+}
+
+.card-body {
+    padding: 25px;
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+/* ============================================
+   BOTONES - Minimalistas
+   ============================================ */
+.btn {
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md) var(--spacing-xl);
+    font-weight: 600;
+    font-size: var(--font-size-sm);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: #FFFFFF;
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+    background: transparent;
+    border: 1.5px solid var(--primary-color);
+    color: var(--primary-color);
+}
+
+.btn-secondary:hover {
+    background: var(--primary-light);
+}
+
+.btn-success {
+    background-color: var(--success-color);
+    color: #FFFFFF;
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-danger {
+    background-color: var(--red-900);
+    color: #FFFFFF;
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-warning {
+    background-color: var(--warning-color);
+    color: #FFFFFF;
+    box-shadow: var(--shadow-sm);
+}
+}
+
+.btn-info {
+    background-color: var(--info-color);
+    color: white;
+}
+
+.btn-secondary {
+    background-color: #4b5563;
+    color: white;
+}
+
+/* ============================================
+   FORMS
+   ============================================ */
+.form-control,
+.form-select {
+    background-color: #FFFFFF;
+    border: 2px solid #424242;
+    color: var(--text-primary);
+    border-radius: 10px;
+    padding: 12px 15px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #FFFFFF;
+    border-color: var(--red-500);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 0.2rem rgba(229, 57, 53, 0.25);
+}
+
+.form-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+/* ============================================
+   TABLES
+   ============================================ */
+.table {
+    color: var(--text-primary);
+}
+
+.table thead {
+    background-color: var(--bg-hover);
+}
+
+.table-hover tbody tr:hover {
+    background-color: var(--bg-hover);
+    cursor: pointer;
+}
+
+.table-responsive {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* ============================================
+   BADGES
+   ============================================ */
+.badge {
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+/* ============================================
+   ALERTS
+   ============================================ */
+.alert {
+    border-radius: 10px;
+    border: none;
+    padding: 15px 20px;
+}
+
+.alert-success {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: var(--success-color);
+    border-left: 4px solid var(--success-color);
+}
+
+.alert-danger {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: var(--danger-color);
+    border-left: 4px solid var(--danger-color);
+}
+
+.alert-warning {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: var(--warning-color);
+    border-left: 4px solid var(--warning-color);
+}
+
+.alert-info {
+    background-color: rgba(6, 182, 212, 0.1);
+    color: var(--info-color);
+    border-left: 4px solid var(--info-color);
+}
+
+/* ============================================
+   TABS
+   ============================================ */
+.nav-tabs {
+    border-bottom: 2px solid var(--border-color);
+}
+
+.nav-tabs .nav-link {
+    color: var(--text-secondary);
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 12px 25px;
+    transition: all 0.3s ease;
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+}
+
+.nav-tabs .nav-link.active {
+    background-color: transparent;
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+    font-weight: 600;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-260px);
+    }
+    
+    .sidebar.active {
+        transform: translateX(0);
+    }
+    
+    .main-content {
+        margin-left: 0;
+        padding: 15px;
+    }
+    
+    .topbar {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+
+/* ============================================
+   SCROLLBAR PERSONALIZADO
+   ============================================ */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color);
+}
+
+/* Badges */
+.badge {
+    font-size: 0.85rem;
+    padding: 0.4em 0.6em;
+}
+
+/* Botones */
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+}
+
+/* Alerts */
+.alert {
+    border-radius: 0.5rem;
+}
+
+/* Cards de estadísticas */
+.card-title {
+    font-weight: bold;
+}
+
+/* Loading spinner */
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Formularios */
+.form-label {
+    font-weight: 500;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Modal */
+.modal-header {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1.2rem;
+    }
+    
+    .card-body h2 {
+        font-size: 1.5rem;
+    }
+    
+    .stat-card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Animaciones Mejoradas */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+/* Mejoras de Tarjetas Estadísticas */
+.stat-card {
+    border-radius: 16px !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+    pointer-events: none;
+}
+
+.stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Botones Mejorados */
+.btn {
+    transition: all 0.3s ease;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 10px 24px;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    border: none;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #22c55e 0%, #10b981 100%);
+    border: none;
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border: none;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    border: none;
+    color: white;
+}
+
+/* Cards Mejorados */
+.card {
+    border-radius: 16px;
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+.card-header {
+    border-radius: 16px 16px 0 0 !important;
+}
+
+/* Badges Elegantes */
+.badge {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+/* Scrollbar Personalizado */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #6366f1 0%, #8b5cf6 100%);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #8b5cf6 0%, #6366f1 100%);
+}
+
+/* Print styles */
+@media print {
+    .navbar, .footer, .btn, .sidebar {
+        display: none;
+    }
+    
+    .main-content {
+        margin-left: 0 !important;
+    }
+}
+
+/* Efectos de Glassmorphism */
+.glass-effect {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Sombras Elegantes */
+.shadow-elegant {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 1px rgba(255, 255, 255, 0.1) inset;
+}
+
+/* Hover Effects para Links */
+a {
+    transition: all 0.2s ease;
+}
+
+a:hover {
+    opacity: 0.8;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+/* Botón Hamburguesa para Móviles */
+.mobile-menu-toggle {
+    display: none;
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1100;
+    background: var(--primary-color);
+    border: none;
+    color: white;
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    transition: all 0.3s ease;
+}
+
+.mobile-menu-toggle:hover {
+    background: var(--secondary-color);
+    transform: scale(1.05);
+}
+
+/* Overlay para cerrar sidebar en móvil */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+/* Botón cerrar sidebar */
+.sidebar-close {
+    display: none;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.sidebar-close:hover {
+    color: var(--danger-color);
+    transform: rotate(90deg);
+}
+
+/* Tablets (768px - 1024px) */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 220px;
+    }
+
+    .main-content {
+        margin-left: 220px;
+    }
+
+    .stat-card {
+        font-size: 0.9rem;
+    }
+
+    .quick-access-card {
+        min-height: 140px;
+    }
+}
+
+/* Tablets pequeñas y móviles grandes (481px - 768px) */
+@media (max-width: 768px) {
+    /* Mostrar botón hamburguesa */
+    .mobile-menu-toggle {
+        display: block;
+    }
+
+    /* Ocultar sidebar por defecto */
+    .sidebar {
+        transform: translateX(-100%);
+        width: 280px;
+    }
+
+    /* Mostrar sidebar cuando está activo */
+    .sidebar.active {
+        transform: translateX(0);
+    }
+
+    /* Mostrar botón cerrar en sidebar */
+    .sidebar-close {
+        display: block;
+    }
+
+    /* Ajustar contenido principal */
+    .main-content {
+        margin-left: 0;
+        padding: 90px 20px 20px;
+    }
+
+    /* Ajustar topbar */
+    .topbar {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px 20px;
+        text-align: center;
+    }
+
+    .topbar-left h2 {
+        font-size: 1.5rem;
+    }
+
+    /* Ajustar grid de estadísticas */
+    .row.g-4 {
+        row-gap: 1rem !important;
+    }
+
+    /* Estadísticas en 2 columnas */
+    .col-md-3 {
+        width: 50% !important;
+        padding: 0 0.5rem;
+    }
+
+    .stat-card {
+        padding: 15px;
+        font-size: 0.85rem;
+    }
+
+    .stat-icon {
+        width: 50px !important;
+        height: 50px !important;
+        font-size: 1.5rem !important;
+    }
+
+    .stat-value {
+        font-size: 1.5rem !important;
+    }
+
+    /* Quick access cards en 2 columnas */
+    .quick-access-card {
+        min-height: 120px;
+        padding: 20px;
+    }
+
+    /* Tablas responsive */
+    .table-responsive {
+        font-size: 0.85rem;
+    }
+
+    /* Modales */
+    .modal-dialog {
+        margin: 10px;
+    }
+}
+
+/* Móviles (320px - 480px) */
+@media (max-width: 480px) {
+    /* Ajustar padding */
+    .main-content {
+        padding: 80px 15px 15px;
+    }
+
+    /* Header más compacto */
+    .content-header h1 {
+        font-size: 1.5rem !important;
+    }
+
+    .content-header p {
+        font-size: 0.9rem !important;
+    }
+
+    /* Estadísticas en 1 columna */
+    .col-md-3 {
+        width: 100% !important;
+        padding: 0;
+    }
+
+    .stat-card {
+        margin-bottom: 1rem;
+    }
+
+    /* Quick access en 1 columna */
+    .quick-access-card {
+        margin-bottom: 1rem;
+    }
+
+    /* Botones más pequeños */
+    .btn {
+        font-size: 0.85rem;
+        padding: 8px 16px;
+    }
+
+    /* Sidebar más angosto en móvil pequeño */
+    .sidebar {
+        width: 250px;
+    }
+
+    .sidebar-header h3 {
+        font-size: 1.3rem;
+    }
+
+    .sidebar-menu a {
+        font-size: 0.9rem;
+        padding: 12px 20px;
+    }
+
+    /* Topbar compacto */
+    .topbar-left h2 {
+        font-size: 1.3rem;
+    }
+
+    .topbar-left p {
+        font-size: 0.85rem;
+    }
+
+    /* Ocultar elementos secundarios en móvil */
+    .topbar-right .user-info span {
+        display: none;
+    }
+
+    /* Cards más compactos */
+    .card {
+        margin-bottom: 1rem;
+    }
+
+    .card-header {
+        padding: 12px 15px;
+    }
+
+    .card-body {
+        padding: 15px;
+    }
+}
+
+/* Móviles muy pequeños (menos de 320px) */
+@media (max-width: 320px) {
+    .sidebar {
+        width: 220px;
+    }
+
+    .mobile-menu-toggle {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+    }
+
+    .stat-value {
+        font-size: 1.2rem !important;
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+}
+
+/* Landscape en móviles */
+@media (max-height: 500px) and (orientation: landscape) {
+    .sidebar {
+        overflow-y: auto;
+    }
+
+    .main-content {
+        padding-top: 70px;
+    }
+}
+
+/* Prevenir scroll horizontal */
+body.sidebar-open {
+    overflow: hidden;
+}
+
+@media print {
+    .navbar, .footer, .btn, .sidebar, .mobile-menu-toggle {
+        display: none;
+    }
+    
+    .main-content {
+        margin-left: 0 !important;
+    }
+}

@@ -1,0 +1,366 @@
+{% extends "donante_portal/base_donante.html" %}
+
+{% block title %}{{ titulo }} - Portal del Donante{% endblock %}
+
+{% block content %}
+<!-- Resumen de Donaciones -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0" style="border-radius: 16px;">
+            <div class="card-body text-center p-4">
+                <i class="bi bi-gift-fill mb-3" style="font-size: 48px; color: #6366f1;"></i>
+                <h3 class="fw-bold mb-1" id="totalDonaciones">0</h3>
+                <p class="text-muted mb-0">Total Donaciones</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0" style="border-radius: 16px;">
+            <div class="card-body text-center p-4">
+                <i class="bi bi-cash-coin mb-3" style="font-size: 48px; color: #22c55e;"></i>
+                <h3 class="fw-bold mb-1" id="totalMonetarias">0</h3>
+                <p class="text-muted mb-0">Monetarias</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0" style="border-radius: 16px;">
+            <div class="card-body text-center p-4">
+                <i class="bi bi-box-seam mb-3" style="font-size: 48px; color: #3b82f6;"></i>
+                <h3 class="fw-bold mb-1" id="totalEspecie">0</h3>
+                <p class="text-muted mb-0">En Especie</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0" style="border-radius: 16px;">
+            <div class="card-body text-center p-4">
+                <i class="bi bi-calendar-check mb-3" style="font-size: 48px; color: #f59e0b;"></i>
+                <h3 class="fw-bold mb-1" id="esteAno">2025</h3>
+                <p class="text-muted mb-0">Este Año</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card shadow-sm border-0 mb-4" style="border-radius: 16px;">
+    <div class="card-body p-4">
+        <div class="row align-items-end">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Tipo de Donación</label>
+                <select class="form-select" id="filtroTipo">
+                    <option value="">Todas</option>
+                    <option value="monetaria">Monetarias</option>
+                    <option value="especie">En Especie</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Estado</label>
+                <select class="form-select" id="filtroEstado">
+                    <option value="">Todos</option>
+                    <option value="Recibida">Recibida</option>
+                    <option value="Confirmada">Confirmada</option>
+                    <option value="Distribuida">Distribuida</option>
+                    <option value="Entregada">Entregada</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Desde</label>
+                <input type="date" class="form-control" id="filtroFechaDesde">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Hasta</label>
+                <input type="date" class="form-control" id="filtroFechaHasta">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Donaciones -->
+<div class="card shadow-sm border-0" style="border-radius: 16px;">
+    <div class="card-body p-0">
+        <div id="listaDonaciones">
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="text-muted mt-3">Cargando tus donaciones...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let todasLasDonaciones = [];
+
+// Cargar todas las donaciones
+async function cargarDonaciones() {
+    try {
+        // TODO: Obtener donante_id de la sesión y filtrar por ese donante
+        const response = await fetch('/api/mis-donaciones?limit=100');
+        const data = await response.json();
+        
+        if (data.success) {
+            todasLasDonaciones = data.data;
+            mostrarDonaciones(todasLasDonaciones);
+            actualizarEstadisticas(todasLasDonaciones);
+        } else {
+            throw new Error(data.message);
+        }
+    } catch (error) {
+        console.error('Error cargando donaciones:', error);
+        document.getElementById('listaDonaciones').innerHTML = `
+            <div class="text-center py-5">
+                <i class="bi bi-exclamation-triangle text-warning" style="font-size: 64px;"></i>
+                <h5 class="text-muted mt-3">Error al cargar las donaciones</h5>
+                <p class="text-muted small">Por favor, intenta recargar la página</p>
+            </div>
+        `;
+    }
+}
+
+// Mostrar donaciones en la lista
+function mostrarDonaciones(donaciones) {
+    const contenedor = document.getElementById('listaDonaciones');
+    
+    if (donaciones.length === 0) {
+        contenedor.innerHTML = `
+            <div class="text-center py-5">
+                <i class="bi bi-inbox" style="font-size: 64px; color: #e5e7eb;"></i>
+                <h5 class="text-muted mt-3 mb-2">No se encontraron donaciones</h5>
+                <p class="text-muted small mb-4">Intenta ajustar los filtros o registra una nueva donación</p>
+                <a href="/nueva-donacion" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>Registrar Donación
+                </a>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '';
+    
+    donaciones.forEach((donacion, index) => {
+        const esMomentaria = donacion.monto_efectivo && donacion.monto_efectivo > 0;
+        const icono = esMomentaria ? 'cash-coin' : 'box-seam';
+        const color = esMomentaria ? '#22c55e' : '#3b82f6';
+        const colorBg = esMomentaria ? '22, 197, 94' : '59, 130, 246';
+        
+        const valor = esMomentaria 
+            ? `${donacion.moneda || 'S/'} ${donacion.monto_efectivo.toFixed(2)}` 
+            : `${donacion.cantidad} ${donacion.unidad_medida || 'unidades'}`;
+        
+        const estadoBadge = donacion.estado === 'Recibida' ? 'primary' : 
+                           donacion.estado === 'Confirmada' ? 'success' :
+                           donacion.estado === 'Distribuida' ? 'warning' : 
+                           donacion.estado === 'Entregada' ? 'info' : 'secondary';
+        
+        const descripcion = esMomentaria 
+            ? `Donación monetaria - ${donacion.tipo_donacion || 'Efectivo'}` 
+            : (donacion.descripcion || donacion.tipo_donacion || 'Donación en especie');
+        
+        html += `
+            <div class="border-bottom py-3 px-4" style="transition: all 0.2s ease;">
+                <div class="row align-items-center">
+                    <div class="col-md-1 text-center">
+                        <div class="p-3 rounded-3" style="background: rgba(${colorBg}, 0.1); display: inline-block;">
+                            <i class="bi bi-${icono} fs-3" style="color: ${color};"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <h6 class="fw-bold mb-1">${descripcion}</h6>
+                        <p class="text-muted small mb-0">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            ${new Date(donacion.fecha_donacion).toLocaleDateString('es-ES', {year: 'numeric', month: 'long', day: 'numeric'})}
+                        </p>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <div class="fw-bold fs-4" style="color: ${color};">${valor}</div>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <span class="badge bg-${estadoBadge} px-3 py-2">${donacion.estado || 'Registrada'}</span>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <button class="btn btn-sm btn-outline-primary" onclick="verDetalle(${donacion.id})">
+                            <i class="bi bi-eye me-1"></i>Ver Detalle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    contenedor.innerHTML = html;
+}
+
+// Actualizar estadísticas
+function actualizarEstadisticas(donaciones) {
+    const totalDonaciones = donaciones.length;
+    const monetarias = donaciones.filter(d => d.monto_efectivo && d.monto_efectivo > 0).length;
+    const especie = donaciones.filter(d => d.cantidad && d.cantidad > 0).length;
+    
+    document.getElementById('totalDonaciones').textContent = totalDonaciones;
+    document.getElementById('totalMonetarias').textContent = monetarias;
+    document.getElementById('totalEspecie').textContent = especie;
+}
+
+// Ver detalle de donación
+async function verDetalle(donacionId) {
+    const donacion = todasLasDonaciones.find(d => d.id === donacionId);
+    if (!donacion) return;
+    
+    const esMomentaria = donacion.monto_efectivo && donacion.monto_efectivo > 0;
+    
+    let detalleHTML = `
+        <div class="mb-3">
+            <strong>Fecha:</strong> ${new Date(donacion.fecha_donacion).toLocaleDateString('es-ES', {year: 'numeric', month: 'long', day: 'numeric'})}
+        </div>
+        <div class="mb-3">
+            <strong>Tipo:</strong> ${donacion.tipo_donacion || 'N/A'}
+        </div>
+        <div class="mb-3">
+            <strong>Estado:</strong> <span class="badge bg-primary">${donacion.estado || 'Registrada'}</span>
+        </div>
+    `;
+    
+    if (esMomentaria) {
+        detalleHTML += `
+            <div class="mb-3">
+                <strong>Monto:</strong> ${donacion.moneda || 'S/'} ${donacion.monto_efectivo.toFixed(2)}
+            </div>
+        `;
+    } else {
+        // Cargar bienes de la donación
+        detalleHTML += '<div class="mb-3"><div class="spinner-border spinner-border-sm" role="status"></div> Cargando bienes...</div>';
+        
+        // Mostrar modal inmediatamente con loading
+        Swal.fire({
+            title: `Donación #${donacionId}`,
+            html: detalleHTML,
+            icon: 'info',
+            confirmButtonText: 'Cerrar',
+            didOpen: async () => {
+                try {
+                    const response = await fetch(`/api/donacion/${donacionId}/bienes`);
+                    const data = await response.json();
+                    
+                    let bienesHTML = `
+                        <div class="mb-3">
+                            <strong>Fecha:</strong> ${new Date(donacion.fecha_donacion).toLocaleDateString('es-ES', {year: 'numeric', month: 'long', day: 'numeric'})}
+                        </div>
+                        <div class="mb-3">
+                            <strong>Tipo:</strong> ${donacion.tipo_donacion || 'N/A'}
+                        </div>
+                        <div class="mb-3">
+                            <strong>Estado:</strong> <span class="badge bg-primary">${donacion.estado || 'Registrada'}</span>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Bienes Donados:</strong>
+                            <div class="table-responsive mt-2">
+                                <table class="table table-sm table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Categoría</th>
+                                            <th>Descripción</th>
+                                            <th>Cantidad</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                    `;
+                    
+                    if (data.success && data.data.length > 0) {
+                        data.data.forEach(bien => {
+                            bienesHTML += `
+                                <tr>
+                                    <td><span class="badge bg-secondary">${bien.categoria || 'N/A'}</span></td>
+                                    <td><strong>${bien.descripcion || 'Sin descripción'}</strong></td>
+                                    <td>${bien.cantidad} ${bien.unidad}</td>
+                                    <td><span class="badge bg-success">${bien.estado || 'Disponible'}</span></td>
+                                </tr>
+                            `;
+                        });
+                    } else {
+                        bienesHTML += '<tr><td colspan="4" class="text-center text-muted">No se encontraron bienes registrados</td></tr>';
+                    }
+                    
+                    bienesHTML += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                    
+                    if (donacion.descripcion) {
+                        bienesHTML += `<div class="mb-3"><strong>Observaciones:</strong> ${donacion.descripcion}</div>`;
+                    }
+                    
+                    Swal.update({ html: bienesHTML });
+                } catch (error) {
+                    console.error('Error cargando bienes:', error);
+                    Swal.update({ html: '<div class="alert alert-danger">Error al cargar los bienes de esta donación</div>' });
+                }
+            }
+        });
+        return; // No ejecutar el Swal.fire de abajo
+    }
+    
+    Swal.fire({
+        title: `Donación #${donacionId}`,
+        html: detalleHTML,
+        icon: 'info',
+        confirmButtonText: 'Cerrar'
+    });
+}
+
+// Aplicar filtros
+function aplicarFiltros() {
+    const tipoFiltro = document.getElementById('filtroTipo').value;
+    const estadoFiltro = document.getElementById('filtroEstado').value;
+    const fechaDesde = document.getElementById('filtroFechaDesde').value;
+    const fechaHasta = document.getElementById('filtroFechaHasta').value;
+    
+    let donacionesFiltradas = [...todasLasDonaciones];
+    
+    if (tipoFiltro === 'monetaria') {
+        donacionesFiltradas = donacionesFiltradas.filter(d => d.monto_efectivo && d.monto_efectivo > 0);
+    } else if (tipoFiltro === 'especie') {
+        donacionesFiltradas = donacionesFiltradas.filter(d => d.cantidad && d.cantidad > 0);
+    }
+    
+    if (estadoFiltro) {
+        donacionesFiltradas = donacionesFiltradas.filter(d => d.estado === estadoFiltro);
+    }
+    
+    if (fechaDesde) {
+        donacionesFiltradas = donacionesFiltradas.filter(d => new Date(d.fecha_donacion) >= new Date(fechaDesde));
+    }
+    
+    if (fechaHasta) {
+        donacionesFiltradas = donacionesFiltradas.filter(d => new Date(d.fecha_donacion) <= new Date(fechaHasta));
+    }
+    
+    mostrarDonaciones(donacionesFiltradas);
+}
+
+// Eventos de filtros
+document.getElementById('filtroTipo').addEventListener('change', aplicarFiltros);
+document.getElementById('filtroEstado').addEventListener('change', aplicarFiltros);
+document.getElementById('filtroFechaDesde').addEventListener('change', aplicarFiltros);
+document.getElementById('filtroFechaHasta').addEventListener('change', aplicarFiltros);
+
+// Cargar al inicio
+document.addEventListener('DOMContentLoaded', function() {
+    cargarDonaciones();
+});
+</script>
+
+<style>
+.border-bottom:hover {
+    background-color: rgba(99, 102, 241, 0.05);
+}
+</style>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{% endblock %}

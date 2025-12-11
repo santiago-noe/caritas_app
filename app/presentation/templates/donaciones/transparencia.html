@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - Sistema Cáritas{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-shield-check"></i> {{ titulo }}</h2>
+            <p class="text-muted">Información transparente de todas las donaciones recibidas</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/donaciones" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if donaciones %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Monto/Cantidad</th>
+                            <th>Estado</th>
+                            <th>Uso/Asignación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for donacion in donaciones %}
+                        <tr>
+                            <td>{{ donacion.FechaDonacion.strftime('%d/%m/%Y') if donacion.FechaDonacion else 'N/A' }}</td>
+                            <td>{{ donacion.TipoDonacion or 'N/A' }}</td>
+                            <td>
+                                {% if donacion.MontoEfectivo %}
+                                    {{ donacion.Moneda or 'S/' }} {{ "%.2f"|format(donacion.MontoEfectivo) }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if donacion.EstadoDonacion == 'Recibida' or donacion.EstadoDonacion == 'Confirmada' %}
+                                    <span class="badge bg-primary">{{ donacion.EstadoDonacion }}</span>
+                                {% elif donacion.EstadoDonacion == 'Disponible' or donacion.EstadoDonacion == 'En Stock' %}
+                                    <span class="badge bg-success">{{ donacion.EstadoDonacion }}</span>
+                                {% elif donacion.EstadoDonacion == 'Distribuida' %}
+                                    <span class="badge bg-warning">Distribuida</span>
+                                {% elif donacion.EstadoDonacion == 'Entregada' %}
+                                    <span class="badge bg-success">Entregada</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ donacion.EstadoDonacion or 'Sin estado' }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if donacion.NombreCampana %}
+                                    <small class="text-primary"><i class="bi bi-tag"></i> {{ donacion.NombreCampana }}</small>
+                                {% else %}
+                                    <small class="text-muted">Sin campaña asignada</small>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i> No hay donaciones para mostrar.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

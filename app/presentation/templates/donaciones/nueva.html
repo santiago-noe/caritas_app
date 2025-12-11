@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - Sistema Cáritas{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2><i class="bi bi-plus-circle"></i> {{ titulo }}</h2>
+            <p class="text-muted">Registra una nueva donación monetaria o en especie</p>
+        </div>
+    </div>
+
+    <!-- Tabs para tipo de donación -->
+    <ul class="nav nav-tabs mb-4" id="donacionTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="monetaria-tab" data-bs-toggle="tab" data-bs-target="#monetaria" type="button">
+                <i class="bi bi-cash"></i> Donación Monetaria
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="especie-tab" data-bs-toggle="tab" data-bs-target="#especie" type="button">
+                <i class="bi bi-box"></i> Donación en Especie
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="donacionTabsContent">
+        <!-- Formulario Donación Monetaria -->
+        <div class="tab-pane fade show active" id="monetaria" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    <form id="formMonetaria" action="/donaciones/monetaria" method="POST">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">ID Donante <span class="text-danger">*</span></label>
+                                <input type="number" name="donante_id" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Monto (S/) <span class="text-danger">*</span></label>
+                                <input type="number" name="monto_efectivo" class="form-control" step="0.01" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Moneda</label>
+                                <select name="moneda" class="form-select">
+                                    <option value="PEN">PEN - Soles</option>
+                                    <option value="USD">USD - Dólares</option>
+                                    <option value="EUR">EUR - Euros</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Método de Recepción</label>
+                                <select name="metodo_recepcion" class="form-select">
+                                    <option value="">Seleccionar...</option>
+                                    <option value="Efectivo">Efectivo</option>
+                                    <option value="Transferencia">Transferencia</option>
+                                    <option value="Deposito">Depósito</option>
+                                    <option value="Tarjeta">Tarjeta</option>
+                                    <option value="Yape/Plin">Yape/Plin</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">ID Transacción</label>
+                                <input type="text" name="id_transaccion" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Número de Recibo</label>
+                                <input type="text" name="numero_recibo" class="form-control">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">URL Comprobante</label>
+                                <input type="url" name="url_comprobante" class="form-control" placeholder="https://...">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Observaciones</label>
+                                <textarea name="observaciones" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="col-md-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save"></i> Registrar Donación
+                                </button>
+                                <a href="/donaciones" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle"></i> Cancelar
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario Donación en Especie -->
+        <div class="tab-pane fade" id="especie" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    <form id="formEspecie" action="/donaciones/especie" method="POST">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">ID Donante <span class="text-danger">*</span></label>
+                                <input type="number" name="donante_id" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Cantidad <span class="text-danger">*</span></label>
+                                <input type="number" name="cantidad" class="form-control" step="0.01" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Unidad de Medida</label>
+                                <select name="unidad_medida" class="form-select">
+                                    <option value="unidades">Unidades</option>
+                                    <option value="kg">Kilogramos</option>
+                                    <option value="litros">Litros</option>
+                                    <option value="cajas">Cajas</option>
+                                    <option value="bolsas">Bolsas</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha de Vencimiento</label>
+                                <input type="date" name="fecha_vencimiento" class="form-control">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Descripción Detallada <span class="text-danger">*</span></label>
+                                <textarea name="descripcion_detalle" class="form-control" rows="3" required placeholder="Describe el artículo donado..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">ID Envío/Encomienda</label>
+                                <input type="number" name="id_envio_encomienda" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Número de Recibo</label>
+                                <input type="text" name="numero_recibo" class="form-control">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Observaciones</label>
+                                <textarea name="observaciones" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="col-md-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save"></i> Registrar Donación
+                                </button>
+                                <a href="/donaciones" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle"></i> Cancelar
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Manejo de formularios con AJAX
+document.getElementById('formMonetaria').addEventListener('submit', function(e) {
+    e.preventDefault();
+    enviarFormulario(this, 'monetaria');
+});
+
+document.getElementById('formEspecie').addEventListener('submit', function(e) {
+    e.preventDefault();
+    enviarFormulario(this, 'especie');
+});
+
+function enviarFormulario(form, tipo) {
+    const formData = new FormData(form);
+    
+    fetch(form.action, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Donación registrada exitosamente');
+            window.location.href = '/donaciones';
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('Error al registrar donación: ' + error);
+    });
+}
+</script>
+{% endblock %}

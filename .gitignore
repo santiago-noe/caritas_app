@@ -1,0 +1,88 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+
+# Uploads
+uploads/comprobantes/*
+!uploads/comprobantes/.gitkeep
+
+# Reports
+reports/*
+!reports/.gitkeep
+
+# Environment variables
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Database backups
+*.bak
+*.backup
+
+# Test files
+test_*.py
+*_test.py
+verificar*.py
+debug*.py
+analizar*.py
+probar*.py
+diagnosticar*.py
+investigar*.py
+corregir*.py
+ver_*.py
+
+# HTML de prueba
+test_*.html
+
+# SQLite
+*.sqlite
+*.db
+
+# Cache
+.cache/
+*.cache

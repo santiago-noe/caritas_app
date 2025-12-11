@@ -1,0 +1,383 @@
+﻿{% extends "base.html" %}
+{% import "components/macros.html" as ui %}
+
+{% block title %}Dashboard - Sistema Cáritas{% endblock %}
+
+{% block content %}
+<!-- Header Mejorado -->
+<div class="content-header mb-5">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="display-5 fw-bold mb-2">
+                <i class="bi bi-speedometer2 me-2" style="color: #6366f1;"></i>
+                Dashboard
+            </h1>
+            <p class="fs-5 mb-0" style="color: #ffffff;">Bienvenido al Sistema de Gestión de Donaciones Cáritas</p>
+        </div>
+        <div class="text-end">
+            <p class="mb-1 small" style="color: #ffffff;">Última actualización</p>
+            <p class="fw-semibold mb-0" id="fecha-actual"></p>
+        </div>
+    </div>
+</div>
+
+<!-- Tarjetas de Estadísticas Elegantes -->
+<div class="row g-4 mb-5">
+    {{ ui.stat_card(
+        id="total-donaciones",
+        title="Total Donaciones",
+        icon="box-seam",
+        color="107, 114, 128",
+        gradient_from="#6B7280",
+        gradient_to="#9CA3AF",
+        growth="+12%"
+    ) }}
+    
+    {{ ui.stat_card(
+        id="monto-total",
+        title="Monto Total",
+        icon="cash-stack",
+        color="75, 85, 99",
+        gradient_from="#4B5563",
+        gradient_to="#6B7280",
+        growth="+8%"
+    ) }}
+    
+    {{ ui.stat_card(
+        id="total-beneficiarios",
+        title="Beneficiarios",
+        icon="people-fill",
+        color="156, 163, 175",
+        gradient_from="#9CA3AF",
+        gradient_to="#D1D5DB",
+        growth="+15%"
+    ) }}
+    
+    {{ ui.stat_card(
+        id="entregas-mes",
+        title="Entregas del Mes",
+        icon="truck",
+        color="107, 114, 128",
+        gradient_from="#6B7280",
+        gradient_to="#9CA3AF",
+        growth="+20%"
+    ) }}
+</div>
+
+<!-- Accesos Rápidos Mejorados -->
+<div class="mb-5">
+    <h4 class="fw-bold mb-4">
+        <i class="bi bi-lightning-charge-fill me-2" style="color: #6366f1;"></i>
+        Accesos Rápidos
+    </h4>
+    <div class="row g-4">
+        {% call ui.quick_access_card(
+            url="/donaciones/nueva",
+            icon="plus-circle",
+            title="Nueva Donación",
+            description="Registrar donación monetaria o en especie",
+            gradient="linear-gradient(135deg, #6B7280 0%, #9CA3AF 100%)"
+        ) %}Registrar ahora{% endcall %}
+        
+        {% call ui.quick_access_card(
+            url="/beneficiarios",
+            icon="person-plus",
+            title="Beneficiarios",
+            description="Administrar beneficiarios del sistema",
+            gradient="linear-gradient(135deg, #4B5563 0%, #6B7280 100%)"
+        ) %}Gestionar{% endcall %}
+        
+        {% call ui.quick_access_card(
+            url="/entregas/nueva",
+            icon="truck",
+            title="Nueva Entrega",
+            description="Registrar entrega a beneficiarios",
+            gradient="linear-gradient(135deg, #9CA3AF 0%, #D1D5DB 100%)"
+        ) %}Registrar entrega{% endcall %}
+        
+        {% call ui.quick_access_card(
+            url="/reportes",
+            icon="file-earmark-bar-graph",
+            title="Reportes",
+            description="Visualizar estadísticas y reportes",
+            gradient="linear-gradient(135deg, #6B7280 0%, #9CA3AF 100%)"
+        ) %}Ver reportes{% endcall %}
+    </div>
+</div>
+
+<!-- Actividad Reciente Mejorada -->
+{% call ui.card(
+    title='Actividad Reciente',
+    subtitle="Últimas donaciones registradas en el sistema",
+    actions=ui.btn_gradient("Ver Todas", "eye", "/donaciones", "primary", "sm"),
+    body_class="p-0"
+) %}
+    <div id="actividad-reciente">
+        {{ ui.loading_spinner("Cargando actividades recientes...") }}
+    </div>
+{% endcall %}
+
+<style>
+.letter-spacing-1 {
+    letter-spacing: 0.5px;
+}
+
+.quick-access-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3) !important;
+}
+
+.stat-card {
+    transition: all 0.3s ease;
+    border-radius: 16px;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2) !important;
+}
+</style>
+
+<script>
+// Mostrar fecha actual
+function actualizarFecha() {
+    const fecha = new Date();
+    const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('fecha-actual').textContent = fecha.toLocaleDateString('es-MX', opciones);
+}
+
+async function cargarEstadisticas() {
+    console.log('📊 Iniciando carga de estadísticas...');
+    try {
+        const response = await fetch('/reportes/api/estadisticas');
+        console.log('📡 Respuesta estadísticas:', response.status);
+        const data = await response.json();
+        console.log('📦 Datos estadísticas:', data);
+        
+        if (data.success) {
+            console.log('✅ Estadísticas cargadas correctamente');
+            // Animar los números
+            animarNumero('total-donaciones', data.data.total_donaciones || 0);
+            animarNumero('total-beneficiarios', data.data.total_beneficiarios || 0);
+            animarNumero('entregas-mes', data.data.entregas_mes || 0);
+            
+            // Monto con formato
+            const monto = data.data.monto_total || 0;
+            document.getElementById('monto-total').textContent = '$' + monto.toLocaleString('es-MX');
+        }
+    } catch (error) {
+        console.error('❌ Error al cargar estadísticas:', error);
+        console.log('🔄 Reintentando estadísticas en 1 segundo...');
+        setTimeout(() => {
+            cargarEstadisticasReintentar();
+        }, 1000);
+    }
+}
+
+// Función de reintento para estadísticas
+async function cargarEstadisticasReintentar() {
+    try {
+        const response = await fetch('/reportes/api/estadisticas');
+        const data = await response.json();
+        
+        if (data.success) {
+            console.log('✅ Reintento estadísticas exitoso');
+            animarNumero('total-donaciones', data.data.total_donaciones || 0);
+            animarNumero('total-beneficiarios', data.data.total_beneficiarios || 0);
+            animarNumero('entregas-mes', data.data.entregas_mes || 0);
+            
+            const monto = data.data.monto_total || 0;
+            document.getElementById('monto-total').textContent = '$' + monto.toLocaleString('es-MX');
+        }
+    } catch (error) {
+        console.error('❌ Reintento estadísticas fallido:', error);
+    }
+}
+
+function animarNumero(elementId, valorFinal) {
+    const elemento = document.getElementById(elementId);
+    const duracion = 1000;
+    const pasos = 50;
+    const incremento = valorFinal / pasos;
+    let valorActual = 0;
+    
+    const intervalo = setInterval(() => {
+        valorActual += incremento;
+        if (valorActual >= valorFinal) {
+            elemento.textContent = Math.round(valorFinal);
+            clearInterval(intervalo);
+        } else {
+            elemento.textContent = Math.round(valorActual);
+        }
+    }, duracion / pasos);
+}
+
+async function cargarActividadReciente() {
+    console.log('🔄 Iniciando carga de actividad reciente...');
+    try {
+        const response = await fetch('/donaciones/api/donaciones?limit=10');
+        console.log('📡 Respuesta recibida:', response.status);
+        const data = await response.json();
+        console.log('📦 Datos recibidos:', data);
+        
+        const contenedor = document.getElementById('actividad-reciente');
+        
+        if (data.success && data.data.length > 0) {
+            console.log('✅ Cargando', data.data.length, 'donaciones');
+            let html = '';
+            
+            data.data.forEach((donacion, index) => {
+                const tipo = donacion.tipo_donacion === 'monetaria' ? 'cash-coin' : 'box-seam';
+                const colorIcono = donacion.tipo_donacion === 'monetaria' ? '#22c55e' : '#3b82f6';
+                const colorBadge = donacion.tipo_donacion === 'monetaria' ? 'success' : 'info';
+                const monto = donacion.tipo_donacion === 'monetaria' 
+                    ? `$${donacion.monto.toLocaleString('es-MX')}` 
+                    : `${donacion.cantidad} unidades`;
+                
+                html += `
+                    <div class="border-bottom py-3 px-4" style="transition: all 0.2s ease; cursor: pointer; animation: slideIn 0.5s ease ${index * 0.1}s backwards;">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center flex-grow-1">
+                                <div class="me-3" style="background: linear-gradient(135deg, ${colorIcono}15 0%, ${colorIcono}05 100%); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="bi bi-${tipo} fs-4" style="color: ${colorIcono};"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1 fw-bold">${donacion.donante || 'Anónimo'}</h6>
+                                    <p class="mb-1 text-muted small">
+                                        ${donacion.tipo_donacion === 'especie' ? donacion.descripcion_articulo : 'Donación Monetaria'}
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        ${new Date(donacion.fecha_donacion).toLocaleDateString('es-MX')}
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="text-end ms-3">
+                                <span class="badge bg-${colorBadge} px-3 py-2 fs-6 fw-semibold" style="border-radius: 8px;">${monto}</span>
+                                <br>
+                                <small class="text-muted mt-1 d-block">${donacion.estado || 'Registrada'}</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            contenedor.innerHTML = html;
+        } else {
+            contenedor.innerHTML = `
+                <div class="text-center py-5">
+                    <div class="mb-3" style="font-size: 80px; color: #e5e7eb;">
+                        <i class="bi bi-inbox"></i>
+                    </div>
+                    <h5 class="text-muted mb-2">No hay donaciones registradas aún</h5>
+                    <p class="text-muted small mb-4">Comienza registrando tu primera donación</p>
+                    <a href="/donaciones/nueva" class="btn shadow-sm" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; padding: 12px 30px; border-radius: 10px; font-weight: 600;">
+                        <i class="bi bi-plus-circle me-2"></i> Registrar Primera Donación
+                    </a>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('❌ Error al cargar actividad reciente:', error);
+        // Reintentar después de 1 segundo
+        console.log('🔄 Reintentando en 1 segundo...');
+        setTimeout(() => {
+            console.log('🔄 Segundo intento...');
+            cargarActividadRecienteReintentar();
+        }, 1000);
+        // Mostrar mensaje neutro sin detalles técnicos
+        document.getElementById('actividad-reciente').innerHTML = `
+            <div class="text-center py-5">
+                <div class="mb-3" style="font-size: 80px; color: #e5e7eb;">
+                    <i class="bi bi-inbox"></i>
+                </div>
+                <h5 class="text-muted mb-2">Cargando actividad reciente...</h5>
+                <p class="text-muted small">Si no aparecen datos, intenta recargar la página</p>
+            </div>
+        `;
+    }
+}
+
+// Función de reintento sin mostrar mensaje de error al usuario
+async function cargarActividadRecienteReintentar() {
+    try {
+        const response = await fetch('/donaciones/api/donaciones?limit=10');
+        const data = await response.json();
+        
+        const contenedor = document.getElementById('actividad-reciente');
+        
+        if (data.success && data.data.length > 0) {
+            console.log('✅ Reintento exitoso, cargando', data.data.length, 'donaciones');
+            let html = '';
+            
+            data.data.forEach((donacion, index) => {
+                const tipo = donacion.tipo_donacion === 'monetaria' ? 'cash-coin' : 'box-seam';
+                const colorIcono = donacion.tipo_donacion === 'monetaria' ? '#22c55e' : '#3b82f6';
+                const colorBadge = donacion.tipo_donacion === 'monetaria' ? 'success' : 'info';
+                const monto = donacion.tipo_donacion === 'monetaria' ? 
+                    `S/ ${parseFloat(donacion.monto_donacion || 0).toFixed(2)}` : 
+                    `${donacion.cantidad_bienes || 0} items`;
+                
+                html += `
+                    <div class="border-bottom pb-3 mb-3" style="animation: slideIn 0.5s ease ${index * 0.1}s both;">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <div class="me-3" style="font-size: 32px; color: ${colorIcono};">
+                                    <i class="bi bi-${tipo}"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1 fw-semibold">${donacion.nombre_donante || 'Donante Anónimo'}</h6>
+                                    <p class="mb-0 text-muted small">
+                                        ${donacion.nombre_campania || 'Sin campaña'} 
+                                        <span class="mx-1">•</span> 
+                                        <span class="badge bg-light text-dark">${donacion.tipo_donacion === 'monetaria' ? 'Monetaria' : 'En Especie'}</span>
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        ${new Date(donacion.fecha_donacion).toLocaleDateString('es-MX')}
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="text-end ms-3">
+                                <span class="badge bg-${colorBadge} px-3 py-2 fs-6 fw-semibold" style="border-radius: 8px;">${monto}</span>
+                                <br>
+                                <small class="text-muted mt-1 d-block">${donacion.estado || 'Registrada'}</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            contenedor.innerHTML = html;
+        } else {
+            console.log('⚠️ Reintento: no hay donaciones disponibles');
+        }
+    } catch (error) {
+        console.error('❌ Reintento fallido:', error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    actualizarFecha();
+    cargarEstadisticas();
+    cargarActividadReciente();
+});
+</script>
+
+<style>
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.border-bottom:hover {
+    background-color: rgba(99, 102, 241, 0.05);
+}
+</style>
+{% endblock %}

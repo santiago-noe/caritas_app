@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - Sistema Cáritas{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-file-text"></i> {{ titulo }}</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/donaciones" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver al Listado
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Información de la Donación #{{ donacion.Id_donacion if donacion else 'N/A' }}</h5>
+        </div>
+        <div class="card-body">
+            {% if donacion %}
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Datos Generales</h6>
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>ID:</strong></td>
+                            <td>{{ donacion.Id_donacion }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fecha:</strong></td>
+                            <td>{{ donacion.Fecha.strftime('%d/%m/%Y %H:%M') if donacion.Fecha else 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Donante:</strong></td>
+                            <td>{{ donacion.donante_nombre or 'Anónimo' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Campaña:</strong></td>
+                            <td>{{ donacion.campania_nombre or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tipo:</strong></td>
+                            <td>
+                                {% if donacion.Tipo == 'Efectivo' or donacion.Monto %}
+                                    <span class="badge bg-success">💵 Monetaria</span>
+                                {% else %}
+                                    <span class="badge bg-info">📦 En Especie</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Estado:</strong></td>
+                            <td>
+                                <span class="badge bg-primary">{{ donacion.Estado }}</span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h6>Detalles</h6>
+                    <table class="table table-sm">
+                        {% if donacion.Monto and donacion.Monto > 0 %}
+                        <tr>
+                            <td><strong>Monto:</strong></td>
+                            <td><h5 class="text-success mb-0">S/ {{ "%.2f"|format(donacion.Monto) }}</h5></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Método de Pago:</strong></td>
+                            <td>{{ donacion.MetodoPago or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Comprobante:</strong></td>
+                            <td>{{ donacion.Comprobante or 'N/A' }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <td><strong>Descripción:</strong></td>
+                            <td>{{ donacion.Descripcion or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Registrado por:</strong></td>
+                            <td>{{ donacion.UsuarioRegistro or 'Sistema' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fecha Registro:</strong></td>
+                            <td>{{ donacion.FechaRegistro.strftime('%d/%m/%Y %H:%M') if donacion.FechaRegistro else 'N/A' }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Bienes donados (si es en especie) -->
+            {% if not donacion.Monto or donacion.Monto == 0 %}
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <h6>Bienes Donados</h6>
+                    <div id="bienes-container">
+                        <p class="text-muted">Cargando bienes...</p>
+                    </div>
+                </div>
+            </div>
+            <script>
+                fetch('/donaciones/api/bienes/{{ donacion.Id_donacion }}')
+                    .then(response => response.json())
+                    .then(data => {
+                        const container = document.getElementById('bienes-container');
+                        if (data.bienes && data.bienes.length > 0) {
+                            let html = '<table class="table table-bordered"><thead class="table-light"><tr><th>Categoría</th><th>Descripción</th><th>Cantidad</th><th>Unidad</th><th>Vencimiento</th><th>Estado</th></tr></thead><tbody>';
+                            data.bienes.forEach(bien => {
+                                html += `<tr>
+                                    <td><span class="badge bg-secondary">${bien.Categoria}</span></td>
+                                    <td>${bien.Nombre}</td>
+                                    <td class="text-center">${bien.Cantidad}</td>
+                                    <td>${bien.UnidadMedida}</td>
+                                    <td>${bien.FechaVencimiento ? new Date(bien.FechaVencimiento).toLocaleDateString('es-PE') : 'Sin vencimiento'}</td>
+                                    <td><span class="badge ${bien.Estado === 'Disponible' ? 'bg-success' : 'bg-warning'}">${bien.Estado}</span></td>
+                                </tr>`;
+                            });
+                            html += '</tbody></table>';
+                            container.innerHTML = html;
+                        } else {
+                            container.innerHTML = '<p class="text-muted">No hay bienes registrados para esta donación.</p>';
+                        }
+                    })
+                    .catch(error => {
+                        document.getElementById('bienes-container').innerHTML = '<p class="text-danger">Error al cargar los bienes.</p>';
+                    });
+            </script>
+            {% endif %}
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i> No se encontró información de la donación.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

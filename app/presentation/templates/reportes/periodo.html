@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - Sistema Cáritas{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-calendar-range"></i> {{ titulo }}</h2>
+            <p class="text-muted">Reporte de donaciones y entregas del {{ datos.fecha_inicio }} al {{ datos.fecha_fin }}</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="bi bi-printer"></i> Imprimir
+            </button>
+            <a href="/reportes" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <!-- Resumen del Período -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Donaciones</h5>
+                    <h2 class="text-primary">{{ datos.total_donaciones or 0 }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Monto Donaciones</h5>
+                    <h2 class="text-success">S/ {{ "%.2f"|format(datos.monto_total_donaciones or 0) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Entregas</h5>
+                    <h2 class="text-info">{{ datos.total_entregas or 0 }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Monto Entregas</h5>
+                    <h2 class="text-warning">S/ {{ "%.2f"|format(datos.monto_total_entregas or 0) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detalle de Donaciones -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-gift"></i> Detalle de Donaciones</h5>
+        </div>
+        <div class="card-body">
+            {% if datos.donaciones %}
+            <div class="table-responsive">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Donante</th>
+                            <th>Campaña</th>
+                            <th>Monto/Cantidad</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for donacion in datos.donaciones %}
+                        <tr>
+                            <td><strong>#{{ donacion.id }}</strong></td>
+                            <td>{{ donacion.fecha }}</td>
+                            <td>{{ donacion.tipo }}</td>
+                            <td>{{ donacion.donante }}</td>
+                            <td>{{ donacion.campana }}</td>
+                            <td>{{ donacion.monto_cantidad }}</td>
+                            <td>
+                                {% if donacion.estado == 'Activo' %}
+                                    <span class="badge bg-success">{{ donacion.estado }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ donacion.estado }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No hay donaciones en este período.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Detalle de Entregas -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-truck"></i> Detalle de Entregas</h5>
+        </div>
+        <div class="card-body">
+            {% if datos.entregas %}
+            <div class="table-responsive">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Beneficiario</th>
+                            <th>Campaña</th>
+                            <th>Monto/Concepto</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entrega in datos.entregas %}
+                        <tr>
+                            <td><strong>#{{ entrega.id }}</strong></td>
+                            <td>{{ entrega.fecha }}</td>
+                            <td>
+                                {% if entrega.tipo == 'Monetaria' %}
+                                    <span class="badge bg-success"><i class="bi bi-cash"></i> Monetaria</span>
+                                {% else %}
+                                    <span class="badge bg-info"><i class="bi bi-box"></i> Física</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ entrega.beneficiario }}</td>
+                            <td>{{ entrega.campana }}</td>
+                            <td>{{ entrega.monto_concepto }}</td>
+                            <td><span class="badge bg-success">{{ entrega.estado }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No hay entregas en este período.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,172 @@
+{# ============================================
+   MACROS - Componentes Reutilizables
+   Sistema Cáritas
+   ============================================ #}
+
+{# Tarjeta de Estadística #}
+{% macro stat_card(id, title, icon, color, gradient_from, gradient_to, growth="") %}
+<div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card h-100 border-0 shadow-lg" style="background: linear-gradient(135deg, rgba({{ color }}, 0.1) 0%, rgba({{ color }}, 0.05) 100%); border-left: 4px solid {{ gradient_from }} !important;">
+        <div class="d-flex align-items-center justify-content-between p-4">
+            <div class="flex-grow-1">
+                <p class="text-muted text-uppercase small fw-semibold mb-2 letter-spacing-1">{{ title }}</p>
+                <h2 class="display-4 fw-bold mb-0" id="{{ id }}" style="color: {{ gradient_from }};">0</h2>
+                {% if growth %}
+                <p class="text-success small mb-0 mt-2">
+                    <i class="bi bi-arrow-up-circle-fill me-1"></i>
+                    <span class="fw-semibold">{{ growth }}</span> vs mes anterior
+                </p>
+                {% endif %}
+            </div>
+            <div class="stat-icon-large" style="background: linear-gradient(135deg, {{ gradient_from }} 0%, {{ gradient_to }} 100%); width: 70px; height: 70px; border-radius: 18px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 16px rgba({{ color }}, 0.3);">
+                <i class="bi bi-{{ icon }} fs-2 text-white"></i>
+            </div>
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+{# Tarjeta de Acceso Rápido #}
+{% macro quick_access_card(url, icon, title, description, gradient, icon_size="120px") %}
+<div class="col-12 col-sm-6 col-lg-3">
+    <a href="{{ url }}" class="text-decoration-none">
+        <div class="card quick-access-card border-0 h-100 shadow-lg position-relative overflow-hidden" style="background: {{ gradient }}; min-height: 200px; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+            <div class="position-absolute top-0 end-0 opacity-25">
+                <i class="bi bi-{{ icon }}" style="font-size: {{ icon_size }}; color: white;"></i>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-between p-4 position-relative">
+                <div>
+                    <div class="mb-3">
+                        <i class="bi bi-{{ icon }} fs-1 text-white"></i>
+                    </div>
+                    <h4 class="text-white fw-bold mb-2">{{ title }}</h4>
+                    <p class="text-white-50 mb-0 small">{{ description }}</p>
+                </div>
+                <div class="mt-3">
+                    <span class="text-white small fw-semibold">
+                        {{ caller() if caller else 'Ver más' }} <i class="bi bi-arrow-right ms-2"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </a>
+</div>
+{% endmacro %}
+
+{# Card Container #}
+{% macro card(title, subtitle="", actions="", body_class="", header_class="bg-white") %}
+<div class="card border-0 shadow-lg">
+    <div class="card-header {{ header_class }} border-0 d-flex justify-content-between align-items-center py-4 px-4">
+        <div>
+            <h4 class="mb-1 fw-bold">
+                {{ title }}
+            </h4>
+            {% if subtitle %}
+            <p class="small mb-0" style="color: #ffffff;">{{ subtitle }}</p>
+            {% endif %}
+        </div>
+        {% if actions %}
+        <div>
+            {{ actions|safe }}
+        </div>
+        {% endif %}
+    </div>
+    <div class="card-body {{ body_class }}">
+        {{ caller() }}
+    </div>
+</div>
+{% endmacro %}
+
+{# Botón con gradiente #}
+{% macro btn_gradient(text, icon="", url="#", color="primary", size="sm") %}
+{% set colors = {
+    'primary': 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+    'success': 'linear-gradient(135deg, #22c55e 0%, #10b981 100%)',
+    'info': 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+    'warning': 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
+    'danger': 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)'
+} %}
+<a href="{{ url }}" class="btn btn-{{ size }} shadow-sm" style="background: {{ colors[color] }}; color: white; border: none; padding: 8px 20px; border-radius: 8px; font-weight: 600;">
+    {% if icon %}<i class="bi bi-{{ icon }} me-1"></i>{% endif %} {{ text }}
+</a>
+{% endmacro %}
+
+{# Badge con color #}
+{% macro badge(text, color="primary", size="md") %}
+{% set sizes = {'sm': 'px-2 py-1', 'md': 'px-3 py-2', 'lg': 'px-4 py-2'} %}
+<span class="badge bg-{{ color }} {{ sizes[size] }} fw-semibold" style="border-radius: 8px;">{{ text }}</span>
+{% endmacro %}
+
+{# Spinner de carga #}
+{% macro loading_spinner(text="Cargando...", color="6366f1") %}
+<div class="text-center py-5">
+    <div class="spinner-border" style="color: #{{ color }}; width: 3rem; height: 3rem;" role="status">
+        <span class="visually-hidden">Cargando...</span>
+    </div>
+    <p class="mt-4 text-muted fw-semibold">{{ text }}</p>
+</div>
+{% endmacro %}
+
+{# Empty State #}
+{% macro empty_state(icon, title, description, btn_text="", btn_url="#", btn_icon="") %}
+<div class="text-center py-5">
+    <div class="mb-3" style="font-size: 80px; color: #e5e7eb;">
+        <i class="bi bi-{{ icon }}"></i>
+    </div>
+    <h5 class="text-muted mb-2">{{ title }}</h5>
+    <p class="text-muted small mb-4">{{ description }}</p>
+    {% if btn_text %}
+    <a href="{{ btn_url }}" class="btn shadow-sm" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; padding: 12px 30px; border-radius: 10px; font-weight: 600;">
+        {% if btn_icon %}<i class="bi bi-{{ btn_icon }} me-2"></i>{% endif %}{{ btn_text }}
+    </a>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{# Formulario de Búsqueda #}
+{% macro search_form(placeholder="Buscar...", id="search-input") %}
+<div class="input-group">
+    <span class="input-group-text bg-white border-end-0">
+        <i class="bi bi-search text-muted"></i>
+    </span>
+    <input type="text" class="form-control border-start-0 ps-0" id="{{ id }}" placeholder="{{ placeholder }}" style="border-radius: 0 10px 10px 0;">
+</div>
+{% endmacro %}
+
+{# Alert con estilo #}
+{% macro alert(message, type="info", dismissible=true) %}
+<div class="alert alert-{{ type }} {% if dismissible %}alert-dismissible{% endif %} fade show shadow-sm" role="alert" style="border-radius: 12px; border-left: 4px solid currentColor;">
+    <i class="bi bi-{% if type == 'success' %}check-circle{% elif type == 'danger' %}exclamation-triangle{% elif type == 'warning' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+    {{ message }}
+    {% if dismissible %}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{# Lista de Items con Avatar/Icono #}
+{% macro list_item(icon, title, subtitle, meta="", badge_text="", badge_color="primary") %}
+<div class="border-bottom py-3 px-4" style="transition: all 0.2s ease; cursor: pointer;">
+    <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center flex-grow-1">
+            <div class="me-3" style="background: rgba(99, 102, 241, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                <i class="bi bi-{{ icon }} fs-4" style="color: #6366f1;"></i>
+            </div>
+            <div class="flex-grow-1">
+                <h6 class="mb-1 fw-bold">{{ title }}</h6>
+                {% if subtitle %}
+                <p class="mb-1 text-muted small">{{ subtitle }}</p>
+                {% endif %}
+                {% if meta %}
+                <small class="text-muted">{{ meta }}</small>
+                {% endif %}
+            </div>
+        </div>
+        {% if badge_text %}
+        <div class="text-end ms-3">
+            {{ badge(badge_text, badge_color, 'md') }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endmacro %}

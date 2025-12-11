@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - Sistema Cáritas{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-box-seam"></i> {{ titulo }}</h2>
+            <p class="text-muted">Gestiona y consulta todas las entregas realizadas</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/entregas/nueva" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Registrar Entrega
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Fecha Inicio</label>
+                    <input type="date" name="fecha_inicio" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Fecha Fin</label>
+                    <input type="date" name="fecha_fin" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Entregada">Entregada</option>
+                        <option value="Cancelada">Cancelada</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-secondary me-2">
+                        <i class="bi bi-search"></i> Filtrar
+                    </button>
+                    <button type="reset" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Limpiar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de Entregas -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Listado de Entregas</h5>
+        </div>
+        <div class="card-body">
+            {% if entregas %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Beneficiario</th>
+                            <th>Estado</th>
+                            <th>Lugar</th>
+                            <th>Responsable</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entrega in entregas %}
+                        <tr>
+                            <td><strong>#{{ entrega.id }}</strong></td>
+                            <td>{{ entrega.fecha_entrega.strftime('%d/%m/%Y') if entrega.fecha_entrega else 'N/A' }}</td>
+                            <td>
+                                <strong>{{ entrega.beneficiario_nombre }}</strong><br>
+                                <small class="text-muted">DNI: {{ entrega.beneficiario_dni }}</small>
+                            </td>
+                            <td>
+                                {% if entrega.estado == 'Completada' %}
+                                    <span class="badge bg-success">{{ entrega.estado }}</span>
+                                {% elif entrega.estado == 'Planificada' %}
+                                    <span class="badge bg-warning">Planificada</span>
+                                {% elif entrega.estado == 'En Proceso' %}
+                                    <span class="badge bg-info">En Proceso</span>
+                                {% elif entrega.estado == 'Cancelada' %}
+                                    <span class="badge bg-danger">Cancelada</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ entrega.estado or 'N/A' }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ entrega.lugar_entrega or 'N/A' }}</td>
+                            <td>{{ entrega.responsable or 'N/A' }}</td>
+                            <td>
+                                <a href="/entregas/{{ entrega.id }}" class="btn btn-sm btn-outline-primary" title="Ver detalle">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i> No hay entregas registradas aún.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

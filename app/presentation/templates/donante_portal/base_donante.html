@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Portal del Donante - Sistema Cáritas{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Estilos personalizados - Minimalista -->
+    <style>
+        :root {
+            /* Paleta Roja Principal */
+            --red-50: #FFEDEE;
+            --red-100: #FFD1CF;
+            --red-300: #FF8A80;
+            --red-500: #E53935;
+            --red-700: #C62828;
+            --red-900: #8E0000;
+            
+            /* Colores Acento */
+            --orange-500: #FF7043;
+            --teal-500: #26A69A;
+            --gold-400: #FFB74D;
+            
+            /* Neutros */
+            --gray-50: #FAFAFA;
+            --gray-100: #F5F5F5;
+            --gray-300: #E0E0E0;
+            --gray-500: #9E9E9E;
+            --gray-800: #424242;
+            
+            /* Superficie */
+            --bg: var(--gray-50);
+            --surface: #FFFFFF;
+            --text: var(--gray-800);
+            --muted: var(--gray-500);
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #FFFFFF 0%, #F5F5F5 100%);
+            min-height: 100vh;
+            padding-top: 80px;
+            letter-spacing: -0.01em;
+        }
+        
+        /* Navbar del Portal */
+        .navbar-donante {
+            background: linear-gradient(135deg, var(--red-500) 0%, var(--red-700) 100%);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #FFFFFF !important;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9) !important;
+            margin: 0 0.5rem;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #FFFFFF !important;
+        }
+        
+        .nav-link.active {
+            color: #FFFFFF !important;
+            font-weight: 600;
+        }
+        
+        /* Contenedor principal */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        /* Tarjetas Minimalistas */
+        .card {
+            border: 1px solid var(--gray-300);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--surface);
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: var(--gray-300);
+        }
+        
+        /* Botones Minimalistas */
+        .btn-primary {
+            background: #FFFFFF;
+            border: none;
+            color: var(--red-500);
+            font-weight: 600;
+            font-size: 0.875rem;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            letter-spacing: 0.01em;
+        }
+        
+        .btn-primary:hover {
+            background: var(--gray-100);
+            color: var(--red-700);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary {
+            background: var(--red-500);
+            border: 1.5px solid #FFFFFF;
+            color: #FFFFFF;
+            font-weight: 600;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--red-700);
+            color: #FFFFFF;
+        }
+        
+        /* Badges */
+        .badge {
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        
+        /* Footer */
+        .footer-donante {
+            background: linear-gradient(135deg, var(--red-500) 0%, var(--red-700) 100%);
+            backdrop-filter: blur(10px);
+            padding: 2rem 0;
+            margin-top: 4rem;
+            box-shadow: 0 -4px 6px rgba(0, 0, 0, 0.05);
+            color: #FFFFFF;
+        }
+        
+        /* Animaciones */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-donante">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-heart-fill me-2"></i>
+                Portal del Donante
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="bi bi-house-door me-1"></i>
+                            Inicio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/nueva-donacion">
+                            <i class="bi bi-plus-circle me-1"></i>
+                            Nueva Donación
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/mis-donaciones">
+                            <i class="bi bi-clock-history me-1"></i>
+                            Mis Donaciones
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="http://127.0.0.1:5000" target="_blank">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>
+                            Panel Admin
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido principal -->
+    <div class="main-container animate-fade-in">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-donante">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="fw-bold mb-3" style="color: #FFFFFF;">
+                        <i class="bi bi-heart-fill me-2"></i>
+                        Sistema Cáritas
+                    </h5>
+                    <p style="color: rgba(255, 255, 255, 0.9);">
+                        Tu apoyo hace la diferencia. Gracias por contribuir con quienes más lo necesitan.
+                    </p>
+                </div>
+                <div class="col-md-3">
+                    <h6 class="fw-bold mb-3" style="color: #FFFFFF;">Enlaces Rápidos</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-decoration-none" style="color: rgba(255, 255, 255, 0.8);">Inicio</a></li>
+                        <li><a href="/nueva-donacion" class="text-decoration-none" style="color: rgba(255, 255, 255, 0.8);">Nueva Donación</a></li>
+                        <li><a href="/mis-donaciones" class="text-decoration-none" style="color: rgba(255, 255, 255, 0.8);">Mis Donaciones</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6 class="fw-bold mb-3" style="color: #FFFFFF;">Contacto</h6>
+                    <p class="small mb-1" style="color: rgba(255, 255, 255, 0.8);">
+                        <i class="bi bi-envelope me-2"></i>
+                        donaciones@caritas.org
+                    </p>
+                    <p class="small mb-1" style="color: rgba(255, 255, 255, 0.8);">
+                        <i class="bi bi-telephone me-2"></i>
+                        +51 999 999 999
+                    </p>
+                </div>
+            </div>
+            <hr class="my-4" style="border-color: rgba(255, 255, 255, 0.3);">
+            <div class="text-center small">
+                <p class="mb-0" style="color: rgba(255, 255, 255, 0.8);">
+                    © 2025 Sistema Cáritas - Portal del Donante v1.0
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Verificación de Autenticación -->
+    <script>
+        // Verificar si viene desde un login exitoso (parámetro session=valid en URL)
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionValid = urlParams.get('session');
+        
+        // Verificar si el usuario está autenticado
+        const userEmail = localStorage.getItem('userEmail');
+        const userName = localStorage.getItem('userName');
+        const userType = localStorage.getItem('userType');
+        
+        // Solo verificar si NO viene desde un login reciente
+        if (sessionValid !== 'valid') {
+            if (!userEmail) {
+                // Si no hay usuario autenticado, redirigir al login SIN ALERTA
+                window.location.replace('http://127.0.0.1:5000/login');
+            } else if (userType === 'admin') {
+                // Si es administrador, redirigir al dashboard admin SIN ALERTA
+                window.location.replace('http://127.0.0.1:5000');
+            }
+        }
+        
+        // Mostrar nombre del usuario si está disponible
+        if (userEmail) {
+            const userNameElement = document.getElementById('userName');
+            if (userNameElement) {
+                userNameElement.textContent = userName || userEmail;
+            }
+        }
+        
+        // Limpiar parámetro de la URL después de verificar (opcional, para URL limpia)
+        if (sessionValid === 'valid') {
+            const cleanUrl = window.location.origin + window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+        }
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar Sesión - Cáritas Ayacucho{% endblock %}
+
+{% block extra_head %}
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+  import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+  
+  // Configuración de Firebase - Cáritas Ayacucho
+  const firebaseConfig = {
+    apiKey: "AIzaSyBWLcY9cGQYQI1s4vz0BG8giyg5pFt6xQ4",
+    authDomain: "caritas-9d774.firebaseapp.com",
+    projectId: "caritas-9d774",
+    storageBucket: "caritas-9d774.firebasestorage.app",
+    messagingSenderId: "757745196656",
+    appId: "1:757745196656:web:b5813a1488f207ff579eb5",
+    measurementId: "G-ESP41RHCPN"
+  };
+  
+  window.firebaseApp = initializeApp(firebaseConfig);
+  window.firebaseAuth = getAuth(window.firebaseApp);
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-5 col-md-7">
+        
+        <!-- TARJETA DE LOGIN -->
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+          
+          <!-- Encabezado con color característico -->
+          <div class="card-header bg-caritas text-white text-center py-4">
+            <h2 class="mb-0 fw-bold">Iniciar Sesión</h2>
+            <p class="mb-0 mt-2">Bienvenido a Cáritas Ayacucho</p>
+          </div>
+          
+          <div class="card-body p-5">
+            
+            <!-- Formulario de Login -->
+            <form id="loginForm">
+              
+              <!-- Email -->
+              <div class="mb-4">
+                <label for="emailLogin" class="form-label fw-semibold">Correo electrónico</label>
+                <input type="email" class="form-control form-control-lg" id="emailLogin" 
+                       placeholder="tu@email.com" required>
+              </div>
+              
+              <!-- Contraseña -->
+              <div class="mb-4">
+                <label for="passwordLogin" class="form-label fw-semibold">Contraseña</label>
+                <input type="password" class="form-control form-control-lg" id="passwordLogin" 
+                       placeholder="••••••••" required>
+              </div>
+              
+              <!-- Mensaje de error -->
+              <div id="loginError" class="alert alert-danger d-none" role="alert"></div>
+              
+              <!-- Mensaje de éxito -->
+              <div id="loginSuccess" class="alert alert-success d-none" role="alert"></div>
+              
+              <!-- Botón Submit -->
+              <button type="submit" class="btn btn-caritas btn-lg w-100 rounded-pill fw-semibold mb-3">
+                Iniciar Sesión
+              </button>
+              
+            </form>
+            
+            <!-- Divider -->
+            <div class="text-center my-4">
+              <span class="text-muted">──────── o ────────</span>
+            </div>
+            
+            <!-- Botón de Google -->
+            <button id="googleLoginBtn" class="btn btn-outline-dark btn-lg w-100 rounded-pill fw-semibold mb-3 d-flex align-items-center justify-content-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="me-2">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+              </svg>
+              Continuar con Google
+            </button>
+            
+            <!-- Divider -->
+            <div class="text-center my-3">
+              <span class="text-muted">o</span>
+            </div>
+            
+            <!-- Link a Registro -->
+            <div class="text-center">
+              <p class="mb-0">¿No tienes cuenta? <a href="{{ url_for('registro') }}" class="fw-bold text-decoration-none">Regístrate aquí</a></p>
+            </div>
+            
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.bg-caritas {
+  background: linear-gradient(135deg, #e63946 0%, #d62828 100%);
+}
+
+.btn-caritas {
+  background: linear-gradient(135deg, #e63946 0%, #d62828 100%);
+  border: none;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.btn-caritas:hover {
+  background: linear-gradient(135deg, #d62828 0%, #c1121f 100%);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(214, 40, 40, 0.3);
+}
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script type="module">
+  import { signInWithEmailAndPassword, signInWithRedirect, getRedirectResult, GoogleAuthProvider } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+  
+  const auth = window.firebaseAuth;
+  const googleProvider = new GoogleAuthProvider();
+  const loginForm = document.getElementById('loginForm');
+  const googleLoginBtn = document.getElementById('googleLoginBtn');
+  const loginError = document.getElementById('loginError');
+  const loginSuccess = document.getElementById('loginSuccess');
+  
+  // Verificar si hay un resultado de redirección de Google
+  getRedirectResult(auth)
+    .then(async (result) => {
+      if (result && result.user) {
+        // Usuario autenticado exitosamente después de la redirección
+        const user = result.user;
+        
+        // Obtener token
+        const token = await user.getIdToken();
+        
+        // Determinar tipo de usuario y redirigir según corresponda
+        let redirectUrl = "http://127.0.0.1:5001"; // Por defecto: Portal del Donante
+        let userType = "Donante";
+        let userTypeValue = 'donante';
+        
+        if (user.email === 'caritasadmin@gmail.com') {
+          redirectUrl = "http://127.0.0.1:5002"; // Dashboard Admin (puerto 5002)
+          userType = "Administrador";
+          userTypeValue = 'admin';
+        }
+        
+        // Guardar datos del usuario en localStorage (ANTES de mostrar mensaje)
+        localStorage.setItem('userEmail', user.email);
+        localStorage.setItem('userName', user.displayName || user.email);
+        localStorage.setItem('userToken', token);
+        localStorage.setItem('userType', userTypeValue);
+        
+        loginSuccess.textContent = '¡Bienvenido ' + userType + '! ' + (user.displayName || user.email);
+        loginSuccess.classList.remove('d-none');
+        
+        // Redirigir después de 2 segundos (más tiempo para asegurar que se guarde)
+        setTimeout(() => {
+          // Agregar parámetro de sesión válida en la URL
+          window.location.href = redirectUrl + '?session=valid';
+        }, 2000);
+      }
+    })
+    .catch((error) => {
+      // Manejar errores de la redirección
+      if (error.code !== 'auth/no-redirect-result') {
+        loginError.textContent = 'Error al iniciar sesión con Google: ' + error.message;
+        loginError.classList.remove('d-none');
+      }
+    });
+  
+  // Login con Email y Contraseña
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const email = document.getElementById('emailLogin').value;
+    const password = document.getElementById('passwordLogin').value;
+    
+    // Ocultar mensajes previos
+    loginError.classList.add('d-none');
+    loginSuccess.classList.add('d-none');
+    
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+      
+      // Obtener token
+      const token = await user.getIdToken();
+      
+      // Determinar tipo de usuario y redirigir según corresponda
+      let redirectUrl = "http://127.0.0.1:5001"; // Por defecto: Portal del Donante
+      let userType = "Donante";
+      let userTypeValue = 'donante';
+      
+      if (user.email === 'caritasadmin@gmail.com') {
+        redirectUrl = "http://127.0.0.1:5002"; // Dashboard Admin (puerto 5002)
+        userType = "Administrador";
+        userTypeValue = 'admin';
+      }
+      
+      // Guardar datos del usuario en localStorage (ANTES de mostrar mensaje)
+      localStorage.setItem('userEmail', user.email);
+      localStorage.setItem('userName', user.displayName || user.email);
+      localStorage.setItem('userToken', token);
+      localStorage.setItem('userType', userTypeValue);
+      
+      // Mostrar éxito
+      loginSuccess.textContent = '¡Bienvenido ' + userType + '! Redirigiendo...';
+      loginSuccess.classList.remove('d-none');
+      
+      // Redirigir después de 2 segundos (más tiempo para asegurar que se guarde)
+      setTimeout(() => {
+        // Agregar parámetro de sesión válida en la URL
+        window.location.href = redirectUrl + '?session=valid';
+      }, 2000);
+      
+    } catch (error) {
+      // Mostrar error
+      let errorMessage = 'Error al iniciar sesión. Verifica tus credenciales.';
+      
+      if (error.code === 'auth/user-not-found') {
+        errorMessage = 'No existe una cuenta con este correo.';
+      } else if (error.code === 'auth/wrong-password') {
+        errorMessage = 'Contraseña incorrecta.';
+      } else if (error.code === 'auth/invalid-email') {
+        errorMessage = 'Correo electrónico inválido.';
+      } else if (error.code === 'auth/too-many-requests') {
+        errorMessage = 'Demasiados intentos. Intenta más tarde.';
+      }
+      
+      loginError.textContent = errorMessage;
+      loginError.classList.remove('d-none');
+    }
+  });
+  
+  // Login con Google
+  googleLoginBtn.addEventListener('click', async () => {
+    // Ocultar mensajes previos
+    loginError.classList.add('d-none');
+    loginSuccess.classList.add('d-none');
+    
+    try {
+      // Usar signInWithRedirect en lugar de signInWithPopup para evitar problemas de CORS
+      await signInWithRedirect(auth, googleProvider);
+      // La redirección ocurrirá automáticamente
+      // El resultado se manejará cuando la página se recargue (ver getRedirectResult arriba)
+      
+    } catch (error) {
+      // Mostrar error
+      let errorMessage = 'Error al iniciar sesión con Google.';
+      
+      if (error.code === 'auth/unauthorized-domain') {
+        errorMessage = 'Dominio no autorizado. Contacta al administrador.';
+      } else if (error.code === 'auth/operation-not-allowed') {
+        errorMessage = 'Inicio de sesión con Google no habilitado.';
+      }
+      
+      loginError.textContent = errorMessage;
+      loginError.classList.remove('d-none');
+    }
+  });
+</script>
+{% endblock %}

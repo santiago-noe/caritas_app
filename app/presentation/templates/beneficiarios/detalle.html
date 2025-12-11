@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - Sistema Cáritas{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-person-badge"></i> {{ titulo }}</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/beneficiarios" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver al Listado
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Información del Beneficiario</h5>
+        </div>
+        <div class="card-body">
+            {% if beneficiario %}
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Datos Personales</h6>
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>ID:</strong></td>
+                            <td>{{ beneficiario.id }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Nombre:</strong></td>
+                            <td>{{ beneficiario.nombre }} {{ beneficiario.apellido }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DNI:</strong></td>
+                            <td>{{ beneficiario.numero_documento }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Teléfono:</strong></td>
+                            <td>{{ beneficiario.telefono or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Email:</strong></td>
+                            <td>{{ beneficiario.email or 'N/A' }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h6>Ubicación</h6>
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Dirección:</strong></td>
+                            <td>{{ beneficiario.direccion or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Distrito:</strong></td>
+                            <td>{{ beneficiario.distrito or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Provincia:</strong></td>
+                            <td>{{ beneficiario.provincia or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Departamento:</strong></td>
+                            <td>{{ beneficiario.departamento or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Estado:</strong></td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if beneficiario.activo else 'secondary' }}">
+                                    {{ 'Activo' if beneficiario.activo else 'Inactivo' }}
+                                </span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i> No se encontró información del beneficiario.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

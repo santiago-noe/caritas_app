@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Registrarse - Cáritas Ayacucho{% endblock %}
+
+{% block extra_head %}
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+  import { getAuth, GoogleAuthProvider } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+  
+  // Configuración de Firebase (reemplaza con tus credenciales)
+  const firebaseConfig = {
+    apiKey: "TU_API_KEY",
+    authDomain: "TU_AUTH_DOMAIN",
+    projectId: "TU_PROJECT_ID",
+    storageBucket: "TU_STORAGE_BUCKET",
+    messagingSenderId: "TU_MESSAGING_SENDER_ID",
+    appId: "TU_APP_ID"
+  };
+  
+  window.firebaseApp = initializeApp(firebaseConfig);
+  window.firebaseAuth = getAuth(window.firebaseApp);
+  window.googleProvider = new GoogleAuthProvider();
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-5 col-md-7">
+        
+        <!-- TARJETA DE REGISTRO -->
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+          
+          <!-- Encabezado con color característico -->
+          <div class="card-header bg-caritas text-white text-center py-4">
+            <h2 class="mb-0 fw-bold">Crear Cuenta</h2>
+            <p class="mb-0 mt-2">Únete a Cáritas Ayacucho</p>
+          </div>
+          
+          <div class="card-body p-5">
+            
+            <!-- Botón de Google (PRIMERO) -->
+            <button id="googleRegisterBtn" class="btn btn-outline-dark btn-lg w-100 rounded-pill fw-semibold mb-4 d-flex align-items-center justify-content-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="me-2">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+              </svg>
+              Registrarse con Google
+            </button>
+            
+            <!-- Divider -->
+            <div class="text-center my-4">
+              <span class="text-muted">──────── o ────────</span>
+            </div>
+            
+            <!-- Formulario de Registro -->
+            <form id="registroForm">
+              
+              <!-- Email -->
+              <div class="mb-4">
+                <label for="emailRegistro" class="form-label fw-semibold">Correo electrónico</label>
+                <input type="email" class="form-control form-control-lg" id="emailRegistro" 
+                       placeholder="tu@email.com" required>
+              </div>
+              
+              <!-- Contraseña -->
+              <div class="mb-4">
+                <label for="passwordRegistro" class="form-label fw-semibold">Contraseña</label>
+                <input type="password" class="form-control form-control-lg" id="passwordRegistro" 
+                       placeholder="Mínimo 6 caracteres" required minlength="6">
+                <small class="text-muted">La contraseña debe tener al menos 6 caracteres</small>
+              </div>
+              
+              <!-- Confirmar Contraseña -->
+              <div class="mb-4">
+                <label for="confirmPassword" class="form-label fw-semibold">Confirmar contraseña</label>
+                <input type="password" class="form-control form-control-lg" id="confirmPassword" 
+                       placeholder="Repite tu contraseña" required minlength="6">
+              </div>
+              
+              <!-- Mensaje de error -->
+              <div id="registroError" class="alert alert-danger d-none" role="alert"></div>
+              
+              <!-- Mensaje de éxito -->
+              <div id="registroSuccess" class="alert alert-success d-none" role="alert"></div>
+              
+              <!-- Botón Submit -->
+              <button type="submit" class="btn btn-caritas btn-lg w-100 rounded-pill fw-semibold mb-3">
+                Crear Cuenta
+              </button>
+              
+            </form>
+            
+            <!-- Divider -->
+            <div class="text-center my-3">
+              <span class="text-muted">o</span>
+            </div>
+            
+            <!-- Link a Login -->
+            <div class="text-center">
+              <p class="mb-0">¿Ya tienes cuenta? 
+                <a href="{{ url_for('login') }}" class="text-caritas fw-semibold text-decoration-none">
+                  Inicia sesión aquí
+                </a>
+              </p>
+            </div>
+            
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script type="module">
+  import { getAuth, createUserWithEmailAndPassword, signInWithPopup } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+  
+  const auth = window.firebaseAuth;
+  const googleProvider = window.googleProvider;
+  const registroForm = document.getElementById('registroForm');
+  const googleRegisterBtn = document.getElementById('googleRegisterBtn');
+  const registroError = document.getElementById('registroError');
+  const registroSuccess = document.getElementById('registroSuccess');
+  
+  // Registro con Email y Contraseña
+  registroForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const email = document.getElementById('emailRegistro').value;
+    const password = document.getElementById('passwordRegistro').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    
+    // Ocultar mensajes previos
+    registroError.classList.add('d-none');
+    registroSuccess.classList.add('d-none');
+    
+    // Validar que las contraseñas coincidan
+    if (password !== confirmPassword) {
+      registroError.textContent = 'Las contraseñas no coinciden.';
+      registroError.classList.remove('d-none');
+      return;
+    }
+    
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+      
+      // Mostrar éxito
+      registroSuccess.textContent = '¡Cuenta creada exitosamente! Redirigiendo...';
+      registroSuccess.classList.remove('d-none');
+      
+      // Redirigir después de 1.5 segundos
+      setTimeout(() => {
+        window.location.href = "{{ url_for('home') }}";
+      }, 1500);
+      
+    } catch (error) {
+      // Mostrar error
+      let errorMessage = 'Error al crear la cuenta. Intenta nuevamente.';
+      
+      if (error.code === 'auth/email-already-in-use') {
+        errorMessage = 'Este correo ya está registrado.';
+      } else if (error.code === 'auth/invalid-email') {
+        errorMessage = 'Correo electrónico inválido.';
+      } else if (error.code === 'auth/weak-password') {
+        errorMessage = 'La contraseña es muy débil. Usa al menos 6 caracteres.';
+      }
+      
+      registroError.textContent = errorMessage;
+      registroError.classList.remove('d-none');
+    }
+  });
+  
+  // Registro con Google
+  googleRegisterBtn.addEventListener('click', async () => {
+    // Ocultar mensajes previos
+    registroError.classList.add('d-none');
+    registroSuccess.classList.add('d-none');
+    
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const user = result.user;
+      
+      // Mostrar éxito
+      registroSuccess.textContent = '¡Cuenta creada con Google exitosamente! Bienvenido ' + user.displayName + '.';
+      registroSuccess.classList.remove('d-none');
+      
+      // Redirigir después de 1.5 segundos
+      setTimeout(() => {
+        window.location.href = "{{ url_for('home') }}";
+      }, 1500);
+      
+    } catch (error) {
+      // Mostrar error
+      let errorMessage = 'Error al registrarse con Google.';
+      
+      if (error.code === 'auth/popup-closed-by-user') {
+        errorMessage = 'Ventana de registro cerrada.';
+      } else if (error.code === 'auth/popup-blocked') {
+        errorMessage = 'Ventana emergente bloqueada. Permite ventanas emergentes.';
+      } else if (error.code === 'auth/cancelled-popup-request') {
+        errorMessage = 'Solicitud cancelada.';
+      } else if (error.code === 'auth/account-exists-with-different-credential') {
+        errorMessage = 'Ya existe una cuenta con este correo usando otro método.';
+      }
+      
+      registroError.textContent = errorMessage;
+      registroError.classList.remove('d-none');
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - Sistema Cáritas{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2><i class="bi bi-box-arrow-right"></i> {{ titulo }}</h2>
+            <p class="text-muted">Asigna una donación disponible a un beneficiario</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" action="/entregas/asignar">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Seleccionar Bien <span class="text-danger">*</span></label>
+                        <select name="bien_id" id="bien_id" class="form-select" required onchange="cargarDetalleBien()">
+                            <option value="">Seleccione un bien...</option>
+                            {% for bien in bienes %}
+                            <option value="{{ bien.Id_bien }}" 
+                                    data-descripcion="{{ bien.Descripcion or 'N/A' }}"
+                                    data-categoria="{{ bien.Categoria or 'N/A' }}"
+                                    data-cantidad="{{ bien.CantidadDisponible or 0 }}"
+                                    data-unidad="{{ bien.Unidad or 'unidades' }}"
+                                    data-tipo="{{ bien.TipoDonacion or 'N/A' }}">
+                                #{{ bien.Id_bien }} - {{ bien.Descripcion or 'N/A' }}
+                                ({{ bien.CantidadDisponible }} {{ bien.Unidad or 'unidades' }} disponibles)
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div id="detalle-bien" class="mt-2 p-2 bg-light rounded" style="display:none;">
+                            <small class="text-muted">
+                                <strong>Descripción:</strong> <span id="db-descripcion"></span><br>
+                                <strong>Categoría:</strong> <span id="db-categoria"></span><br>
+                                <strong>Disponible:</strong> <span id="db-cantidad"></span> <span id="db-unidad"></span>
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Seleccionar Beneficiario <span class="text-danger">*</span></label>
+                        <select name="beneficiario_id" id="beneficiario_id" class="form-select" required onchange="cargarDetalleBeneficiario()">
+                            <option value="">Seleccione un beneficiario...</option>
+                            {% for beneficiario in beneficiarios %}
+                            <option value="{{ beneficiario.id }}"
+                                    data-dni="{{ beneficiario.numero_documento or '' }}"
+                                    data-telefono="{{ beneficiario.telefono or '' }}"
+                                    data-distrito="{{ beneficiario.distrito or '' }}">
+                                {{ beneficiario.nombre }} {{ beneficiario.apellido }}
+                                {% if beneficiario.numero_documento %}
+                                    (DNI: {{ beneficiario.numero_documento }})
+                                {% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div id="detalle-beneficiario" class="mt-2 p-2 bg-light rounded" style="display:none;">
+                            <small class="text-muted">
+                                <strong>DNI:</strong> <span id="dbe-dni"></span><br>
+                                <strong>Teléfono:</strong> <span id="dbe-telefono"></span><br>
+                                <strong>Distrito:</strong> <span id="dbe-distrito"></span>
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Cantidad a Entregar</label>
+                        <input type="number" step="0.01" name="cantidad" id="cantidad" class="form-control" value="1" min="0.01">
+                        <small class="text-muted">Para donaciones en especie, especifica la cantidad</small>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label class="form-label">Observaciones</label>
+                        <textarea name="observaciones" class="form-control" rows="2" placeholder="Notas adicionales sobre la entrega..."></textarea>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Esta asignación creará un registro de entrega y actualizará el estado de la donación.
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Asignar Donación
+                        </button>
+                        <a href="/entregas" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function cargarDetalleBien() {
+        const select = document.getElementById('bien_id');
+        const option = select.options[select.selectedIndex];
+        
+        if (option.value) {
+            document.getElementById('db-descripcion').textContent = option.dataset.descripcion || 'N/A';
+            document.getElementById('db-categoria').textContent = option.dataset.categoria || 'N/A';
+            document.getElementById('db-cantidad').textContent = option.dataset.cantidad || '0';
+            document.getElementById('db-unidad').textContent = option.dataset.unidad || 'unidades';
+            document.getElementById('detalle-bien').style.display = 'block';
+        } else {
+            document.getElementById('detalle-bien').style.display = 'none';
+        }
+    }
+    
+    function cargarDetalleBeneficiario() {
+        const select = document.getElementById('beneficiario_id');
+        const option = select.options[select.selectedIndex];
+        
+        if (option.value) {
+            document.getElementById('dbe-dni').textContent = option.dataset.dni || 'N/A';
+            document.getElementById('dbe-telefono').textContent = option.dataset.telefono || 'N/A';
+            document.getElementById('dbe-distrito').textContent = option.dataset.distrito || 'N/A';
+            document.getElementById('detalle-beneficiario').style.display = 'block';
+        } else {
+            document.getElementById('detalle-beneficiario').style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

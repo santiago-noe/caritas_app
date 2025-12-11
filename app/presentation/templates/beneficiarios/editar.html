@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% import "components/macros.html" as ui %}
+
+{% block title %}{{ titulo }} - Sistema Cáritas{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="content-header mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="display-6 fw-bold mb-2">
+                <i class="bi bi-person-fill-gear me-2" style="color: #6366f1;"></i>
+                {{ titulo }}
+            </h1>
+            <p class="fs-6 mb-0" style="color: #ffffff;">Actualiza la información del beneficiario</p>
+        </div>
+        <div>
+            <a href="{{ url_for('beneficiarios.detalle', beneficiario_id=beneficiario.id) }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Formulario de Edición -->
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card border-0 shadow-lg">
+            <div class="card-header bg-gradient-primary text-white py-3" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);">
+                <h4 class="mb-0">
+                    <i class="bi bi-pencil-square me-2"></i>
+                    Datos del Beneficiario
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('beneficiarios.actualizar', beneficiario_id=beneficiario.id) }}" method="POST" id="formEditarBeneficiario">
+                    
+                    <div class="row mb-3">
+                        <!-- Nombre -->
+                        <div class="col-md-6">
+                            <label for="nombre" class="form-label fw-semibold">
+                                <i class="bi bi-person me-1"></i>Nombre *
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control form-control-lg" 
+                                id="nombre" 
+                                name="nombre" 
+                                value="{{ beneficiario.nombre }}"
+                                required
+                                placeholder="Ingrese el nombre"
+                            >
+                        </div>
+
+                        <!-- Apellido -->
+                        <div class="col-md-6">
+                            <label for="apellido" class="form-label fw-semibold">
+                                <i class="bi bi-person me-1"></i>Apellido *
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control form-control-lg" 
+                                id="apellido" 
+                                name="apellido" 
+                                value="{{ beneficiario.apellido }}"
+                                required
+                                placeholder="Ingrese el apellido"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <!-- DNI -->
+                        <div class="col-md-6">
+                            <label for="dni" class="form-label fw-semibold">
+                                <i class="bi bi-card-text me-1"></i>DNI *
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control form-control-lg" 
+                                id="dni" 
+                                name="dni" 
+                                value="{{ beneficiario.dni }}"
+                                required
+                                placeholder="12345678"
+                                maxlength="20"
+                            >
+                        </div>
+
+                        <!-- Teléfono -->
+                        <div class="col-md-6">
+                            <label for="telefono" class="form-label fw-semibold">
+                                <i class="bi bi-telephone me-1"></i>Teléfono
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control form-control-lg" 
+                                id="telefono" 
+                                name="telefono" 
+                                value="{{ beneficiario.telefono }}"
+                                placeholder="987654321"
+                                maxlength="20"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Dirección -->
+                    <div class="mb-3">
+                        <label for="direccion" class="form-label fw-semibold">
+                            <i class="bi bi-geo-alt me-1"></i>Dirección
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control form-control-lg" 
+                            id="direccion" 
+                            name="direccion" 
+                            value="{{ beneficiario.direccion }}"
+                            placeholder="Ingrese la dirección completa"
+                            maxlength="200"
+                        >
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-4">
+                        <label for="email" class="form-label fw-semibold">
+                            <i class="bi bi-envelope me-1"></i>Email
+                        </label>
+                        <input 
+                            type="email" 
+                            class="form-control form-control-lg" 
+                            id="email" 
+                            name="email" 
+                            value="{{ beneficiario.email }}"
+                            placeholder="correo@ejemplo.com"
+                            maxlength="100"
+                        >
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Información -->
+                    <div class="alert alert-info d-flex align-items-center mb-4" role="alert">
+                        <i class="bi bi-info-circle-fill me-2 fs-4"></i>
+                        <div>
+                            <small>Los campos marcados con <strong>*</strong> son obligatorios.</small><br>
+                            <small>Registrado el: <strong>{{ beneficiario.fecha_registro }}</strong></small>
+                        </div>
+                    </div>
+
+                    <!-- Botones -->
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="{{ url_for('beneficiarios.detalle', beneficiario_id=beneficiario.id) }}" 
+                           class="btn btn-secondary btn-lg px-4">
+                            <i class="bi bi-x-circle me-2"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-lg px-4" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none;">
+                            <i class="bi bi-check-circle me-2"></i>Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+}
+
+.form-control:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+}
+
+.card {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('formEditarBeneficiario');
+    
+    form.addEventListener('submit', function(e) {
+        const nombre = document.getElementById('nombre').value.trim();
+        const apellido = document.getElementById('apellido').value.trim();
+        const dni = document.getElementById('dni').value.trim();
+        
+        if (!nombre || !apellido || !dni) {
+            e.preventDefault();
+            alert('Por favor complete todos los campos obligatorios (*)');
+            return false;
+        }
+        
+        if (dni.length < 8) {
+            e.preventDefault();
+            alert('El DNI debe tener al menos 8 caracteres');
+            return false;
+        }
+        
+        return true;
+    });
+    
+    // Solo números en DNI y teléfono
+    document.getElementById('dni').addEventListener('input', function(e) {
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+    
+    document.getElementById('telefono').addEventListener('input', function(e) {
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+});
+</script>
+{% endblock %}

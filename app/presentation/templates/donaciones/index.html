@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - Sistema Cáritas{% endblock %}
+
+{% block page_title %}Gestión de Donaciones{% endblock %}
+{% block page_subtitle %}Administra y consulta todas las donaciones recibidas{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Botones de Acción -->
+    <div class="row mb-4">
+        <div class="col-12 text-end">
+            <a href="/donaciones/nueva" class="btn btn-primary me-2">
+                <i class="bi bi-plus-circle"></i> Nueva Donación
+            </a>
+            <a href="/donaciones/inventario" class="btn btn-info">
+                <i class="bi bi-box-seam"></i> Inventario
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Tipo de Donación</label>
+                    <select name="tipo" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="monetaria">Monetaria</option>
+                        <option value="especie">En Especie</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Fecha Inicio</label>
+                    <input type="date" name="fecha_inicio" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Fecha Fin</label>
+                    <input type="date" name="fecha_fin" class="form-control">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-secondary me-2">
+                        <i class="bi bi-search"></i> Filtrar
+                    </button>
+                    <button type="reset" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Limpiar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de Donaciones -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Listado de Donaciones</h5>
+        </div>
+        <div class="card-body">
+            {% if donaciones %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Donante</th>
+                            <th>Categoría</th>
+                            <th>Tipo</th>
+                            <th>Monto/Cantidad</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for donacion in donaciones %}
+                        <tr>
+                            <td><strong>#{{ donacion.id }}</strong></td>
+                            <td>{{ donacion.fecha_donacion.strftime('%d/%m/%Y') if donacion.fecha_donacion else 'N/A' }}</td>
+                            <td>{{ donacion.donante_nombre or 'Anónimo' }}</td>
+                            <td>
+                                {% if donacion.tipo_donacion == 'Efectivo' %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-cash"></i> Monetaria
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-info">
+                                        <i class="bi bi-box"></i> En Especie
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>{{ donacion.tipo_donacion or 'N/A' }}</td>
+                            <td>
+                                {% if donacion.tipo_donacion == 'Efectivo' and donacion.monto_efectivo %}
+                                    <strong>S/ {{ "%.2f"|format(donacion.monto_efectivo) }}</strong>
+                                {% elif donacion.categoria_bien %}
+                                    <strong>Ver inventario</strong>
+                                {% else %}
+                                    <span class="text-muted">Ver detalle</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if donacion.estado == 1 or donacion.estado == 'Activo' %}
+                                    <span class="badge bg-success">Activo</span>
+                                {% elif donacion.estado == 0 or donacion.estado == 'Inactivo' %}
+                                    <span class="badge bg-danger">Inactivo</span>
+                                {% else %}
+                                    <span class="badge bg-primary">{{ donacion.estado or 'Registrado' }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="/donaciones/{{ donacion.id }}" class="btn btn-sm btn-outline-primary me-1" title="Ver detalle">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <button class="btn btn-sm btn-outline-warning me-1" title="Actualizar (Trigger)" 
+                                        onclick="mostrarModalActualizar({{ donacion.id }}, {{ donacion.monto_efectivo or 0 }}, '{{ donacion.estado or '' }}')">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" title="Eliminar (Trigger)" 
+                                        onclick="confirmarEliminar({{ donacion.id }})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i> No hay donaciones registradas aún.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Actualizar Donación -->
+<div class="modal fade" id="modalActualizar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-pencil"></i> Actualizar Donación (Activará Trigger)
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" id="formActualizar">
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Esta acción activará el trigger <strong>trg_AuditarUpdateDonacion</strong>
+                    </div>
+                    <input type="hidden" name="donacion_id" id="update_donacion_id">
+                    <div class="mb-3">
+                        <label class="form-label">Nuevo Monto</label>
+                        <input type="number" step="0.01" name="monto" id="update_monto" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nuevo Estado (opcional)</label>
+                        <select name="estado" id="update_estado" class="form-select">
+                            <option value="">Mantener estado actual</option>
+                            <option value="Recibida">Recibida</option>
+                            <option value="Procesada">Procesada</option>
+                            <option value="Distribuida">Distribuida</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-check-circle"></i> Actualizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function mostrarModalActualizar(id, monto, estado) {
+        document.getElementById('update_donacion_id').value = id;
+        document.getElementById('update_monto').value = monto;
+        document.getElementById('update_estado').value = estado;
+        document.getElementById('formActualizar').action = `/donaciones/actualizar/${id}`;
+        new bootstrap.Modal(document.getElementById('modalActualizar')).show();
+    }
+    
+    function confirmarEliminar(id) {
+        if (confirm(`¿Eliminar donación #${id}? Esto activará el trigger trg_AuditarDeleteDonacion`)) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/donaciones/eliminar/${id}`;
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}

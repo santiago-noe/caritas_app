@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - Sistema Cáritas{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-file-text"></i> {{ titulo }}</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/entregas" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver al Listado
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Información de la Entrega</h5>
+        </div>
+        <div class="card-body">
+            {% if entrega %}
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Datos de la Entrega</h6>
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>ID:</strong></td>
+                            <td>{{ entrega.id }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fecha:</strong></td>
+                            <td>{{ entrega.fecha_entrega.strftime('%d/%m/%Y %H:%M') if entrega.fecha_entrega else 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tipo Entrega:</strong></td>
+                            <td>{{ entrega.tipo_entrega }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Estado:</strong></td>
+                            <td>
+                                {% if entrega.estado == 'Entregada' or entrega.estado == 'Completada' %}
+                                    <span class="badge bg-success">{{ entrega.estado }}</span>
+                                {% elif entrega.estado == 'Pendiente' %}
+                                    <span class="badge bg-warning">Pendiente</span>
+                                {% elif entrega.estado == 'Cancelada' %}
+                                    <span class="badge bg-danger">Cancelada</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ entrega.estado }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Responsable:</strong></td>
+                            <td>{{ entrega.responsable or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Comprobante:</strong></td>
+                            <td>{{ entrega.numero_comprobante or 'N/A' }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h6>Datos del Beneficiario</h6>
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>ID:</strong></td>
+                            <td>#{{ entrega.beneficiario_id }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Nombre:</strong></td>
+                            <td>{{ entrega.beneficiario_nombre }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DNI:</strong></td>
+                            <td>{{ entrega.beneficiario_dni }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            {% if detalles %}
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <h6>Detalles de la Entrega</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Categoría</th>
+                                <th>Bien / Producto</th>
+                                <th>Cantidad</th>
+                                <th>Unidad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for detalle in detalles %}
+                            <tr>
+                                <td><span class="badge bg-secondary">{{ detalle.categoria or 'N/A' }}</span></td>
+                                <td><strong>{{ detalle.descripcion or detalle.nombre or 'Sin nombre' }}</strong></td>
+                                <td>{{ "%.0f"|format(detalle.cantidad) }}</td>
+                                <td>{{ detalle.unidad or 'Unidad' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if entrega.observaciones %}
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    <h6>Observaciones Generales</h6>
+                    <p class="alert alert-info">{{ entrega.observaciones }}</p>
+                </div>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i> No se encontró información de la entrega.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

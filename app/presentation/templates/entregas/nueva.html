@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - Sistema Cáritas{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- DEBUG: Verificar datos cargados -->
+    <div class="alert alert-info">
+        <strong>DEBUG:</strong> 
+        Beneficiarios: {{ beneficiarios|length }} | 
+        Campañas: {{ campanias|length }} | 
+        Bienes: {{ bienes|length }}
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2><i class="bi bi-box-arrow-right"></i> {{ titulo }}</h2>
+            <p class="text-muted">Registra una nueva distribución a beneficiarios (bienes físicos o monetaria)</p>
+        </div>
+    </div>
+
+    <form method="POST" action="/entregas/nueva" id="formNuevaEntrega">
+        <!-- SELECTOR DE TIPO DE ENTREGA -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> Tipo de Entrega</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="tipo_entrega" id="tipo_fisica" value="Fisica" checked>
+                            <label class="btn btn-outline-primary" for="tipo_fisica">
+                                <i class="bi bi-box-seam fs-3"></i><br>
+                                <strong>Bienes Físicos</strong><br>
+                                <small>Entrega de productos del inventario</small>
+                            </label>
+
+                            <input type="radio" class="btn-check" name="tipo_entrega" id="tipo_monetaria" value="Monetaria">
+                            <label class="btn btn-outline-success" for="tipo_monetaria">
+                                <i class="bi bi-cash-coin fs-3"></i><br>
+                                <strong>Entrega Monetaria</strong><br>
+                                <small>Entrega de dinero en efectivo</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Columna Izquierda: Información General -->
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-info-circle"></i> Información General</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Beneficiario <span class="text-danger">*</span></label>
+                            <select name="beneficiario_id" id="beneficiario_id" class="form-select" required onchange="cargarDetalleBeneficiario()">
+                                <option value="">Seleccione un beneficiario...</option>
+                                {% if beneficiarios and beneficiarios|length > 0 %}
+                                    {% for beneficiario in beneficiarios %}
+                                    <option value="{{ beneficiario.id }}"
+                                            data-dni="{{ beneficiario.numero_documento or '' }}"
+                                            data-telefono="{{ beneficiario.telefono or '' }}"
+                                            data-distrito="{{ beneficiario.distrito or '' }}">
+                                        {{ beneficiario.nombre }} {{ beneficiario.apellido }}
+                                        {% if beneficiario.numero_documento %}(DNI: {{ beneficiario.numero_documento }}){% endif %}
+                                    </option>
+                                    {% endfor %}
+                                {% else %}
+                                    <option value="" disabled>⚠️ No hay beneficiarios disponibles</option>
+                                {% endif %}
+                            </select>
+                            <div id="detalle-beneficiario" class="mt-2 p-2 bg-light rounded" style="display:none;">
+                                <small class="text-muted">
+                                    <strong>DNI:</strong> <span id="dbe-dni"></span><br>
+                                    <strong>Teléfono:</strong> <span id="dbe-telefono"></span><br>
+                                    <strong>Distrito:</strong> <span id="dbe-distrito"></span>
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Campaña <span class="text-danger">*</span></label>
+                            <select name="campana_id" id="campana_id" class="form-select" required>
+                                <option value="">Seleccione una campaña...</option>
+                                {% if campanias and campanias|length > 0 %}
+                                    {% for campana in campanias %}
+                                    <option value="{{ campana.id }}">{{ campana.nombre }}</option>
+                                    {% endfor %}
+                                {% else %}
+                                    <option value="" disabled>⚠️ No hay campañas disponibles</option>
+                                {% endif %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Fecha de Entrega</label>
+                            <input type="date" name="fecha" class="form-control">
+                            <small class="text-muted">Si no especifica, se usará la fecha actual</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Responsable <span class="text-danger">*</span></label>
+                            <input type="text" name="responsable" class="form-control" value="Admin Web" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Lugar de Entrega</label>
+                            <input type="text" name="lugar_entrega" class="form-control" placeholder="Ej: Centro de Salud, Parroquia...">
+                        </div>
+
+                        <div class="mb-3" id="estado-container">
+                            <label class="form-label">Estado <span class="text-danger">*</span></label>
+                            <select name="estado" class="form-select" required>
+                                <option value="Completada" selected>Completada</option>
+                                <option value="Planificada">Planificada</option>
+                                <option value="En Proceso">En Proceso</option>
+                                <option value="Cancelada">Cancelada</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Observaciones</label>
+                            <textarea name="observaciones" class="form-control" rows="3" placeholder="Notas adicionales sobre la entrega..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Contenido Dinámico -->
+            <div class="col-md-6">
+                <!-- SECCIÓN: BIENES FÍSICOS -->
+                <div class="card mb-3" id="seccion-bienes">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-box-seam"></i> Bienes a Entregar</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="bienes-container">
+                            <div class="bien-item mb-3 p-3 border rounded">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <label class="form-label">Seleccionar Bien</label>
+                                        <select name="bien_id[]" class="form-select bien-select" onchange="cargarDetalleBien(this)">
+                                            <option value="">Seleccione un bien...</option>
+                                            {% if bienes and bienes|length > 0 %}
+                                                {% for bien in bienes %}
+                                                <option value="{{ bien.Id_bien }}" 
+                                                        data-descripcion="{{ bien.Descripcion or 'N/A' }}"
+                                                        data-categoria="{{ bien.Categoria or 'N/A' }}"
+                                                        data-cantidad="{{ bien.CantidadDisponible or 0 }}"
+                                                        data-unidad="{{ bien.Unidad or 'unidades' }}">
+                                                    #{{ bien.Id_bien }} - {{ bien.Descripcion or 'N/A' }}
+                                                    ({{ bien.CantidadDisponible }} {{ bien.Unidad or 'unidades' }} disponibles)
+                                                </option>
+                                                {% endfor %}
+                                            {% else %}
+                                                <option value="" disabled>⚠️ No hay bienes disponibles</option>
+                                            {% endif %}
+                                        </select>
+                                        <div class="detalle-bien mt-2 p-2 bg-light rounded" style="display:none;">
+                                            <small class="text-muted">
+                                                <strong>Categoría:</strong> <span class="db-categoria"></span><br>
+                                                <strong>Disponible:</strong> <span class="db-cantidad"></span> <span class="db-unidad"></span>
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Cantidad</label>
+                                        <input type="number" step="0.01" name="cantidad[]" class="form-control" value="1" min="0.01">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="agregarBien()">
+                            <i class="bi bi-plus-circle"></i> Agregar Otro Bien
+                        </button>
+
+                        <div class="alert alert-info mt-3">
+                            <i class="bi bi-info-circle"></i> <strong>Nota:</strong> Puede agregar múltiples bienes a esta distribución.
+                            <br><small>El inventario se descuenta automáticamente al registrar la entrega.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN: ENTREGA MONETARIA -->
+                <div class="card mb-3" id="seccion-monetaria" style="display: none;">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-cash-coin"></i> Datos de Entrega Monetaria</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Monto a Entregar <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">S/</span>
+                                <input type="number" step="0.01" name="monto_monetario" id="monto_monetario" 
+                                       class="form-control" placeholder="0.00" min="0.01">
+                            </div>
+                            <small class="text-muted">Ingrese el monto en soles (S/)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Concepto <span class="text-danger">*</span></label>
+                            <textarea name="concepto_monetario" id="concepto_monetario" class="form-control" rows="3" 
+                                      placeholder="Ej: Ayuda para alimentación, Apoyo económico familiar, Gastos médicos..."></textarea>
+                            <small class="text-muted">Describa el propósito de la entrega monetaria</small>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> <strong>Importante:</strong> Las entregas monetarias no afectan el inventario de bienes físicos.
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> <strong>Ejemplos de conceptos:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Apoyo económico para alimentación familiar</li>
+                                <li>Subsidio para pago de servicios básicos</li>
+                                <li>Ayuda para gastos médicos urgentes</li>
+                                <li>Apoyo para útiles escolares</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Registrar Distribución
+                        </button>
+                        <a href="/entregas" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Control de tipo de entrega
+    document.addEventListener('DOMContentLoaded', function() {
+        const radioFisica = document.getElementById('tipo_fisica');
+        const radioMonetaria = document.getElementById('tipo_monetaria');
+        const seccionBienes = document.getElementById('seccion-bienes');
+        const seccionMonetaria = document.getElementById('seccion-monetaria');
+        const montoInput = document.getElementById('monto_monetario');
+        const conceptoInput = document.getElementById('concepto_monetario');
+        
+        function cambiarTipoEntrega() {
+            if (radioFisica.checked) {
+                // Mostrar sección de bienes
+                seccionBienes.style.display = 'block';
+                seccionMonetaria.style.display = 'none';
+                
+                // Hacer campos monetarios no requeridos
+                montoInput.removeAttribute('required');
+                conceptoInput.removeAttribute('required');
+            } else {
+                // Mostrar sección monetaria
+                seccionBienes.style.display = 'none';
+                seccionMonetaria.style.display = 'block';
+                
+                // Hacer campos monetarios requeridos
+                montoInput.setAttribute('required', 'required');
+                conceptoInput.setAttribute('required', 'required');
+            }
+        }
+        
+        radioFisica.addEventListener('change', cambiarTipoEntrega);
+        radioMonetaria.addEventListener('change', cambiarTipoEntrega);
+        
+        // Inicializar
+        cambiarTipoEntrega();
+    });
+    
+    function cargarDetalleBeneficiario() {
+        const select = document.getElementById('beneficiario_id');
+        const option = select.options[select.selectedIndex];
+        
+        if (option.value) {
+            document.getElementById('dbe-dni').textContent = option.dataset.dni || 'N/A';
+            document.getElementById('dbe-telefono').textContent = option.dataset.telefono || 'N/A';
+            document.getElementById('dbe-distrito').textContent = option.dataset.distrito || 'N/A';
+            document.getElementById('detalle-beneficiario').style.display = 'block';
+        } else {
+            document.getElementById('detalle-beneficiario').style.display = 'none';
+        }
+    }
+    
+    function cargarDetalleBien(selectElement) {
+        const option = selectElement.options[selectElement.selectedIndex];
+        const detalleDiv = selectElement.closest('.bien-item').querySelector('.detalle-bien');
+        
+        if (option.value) {
+            detalleDiv.querySelector('.db-categoria').textContent = option.dataset.categoria || 'N/A';
+            detalleDiv.querySelector('.db-cantidad').textContent = option.dataset.cantidad || '0';
+            detalleDiv.querySelector('.db-unidad').textContent = option.dataset.unidad || 'unidades';
+            detalleDiv.style.display = 'block';
+        } else {
+            detalleDiv.style.display = 'none';
+        }
+    }
+    
+    function agregarBien() {
+        const container = document.getElementById('bienes-container');
+        const primerBien = container.querySelector('.bien-item');
+        const nuevoBien = primerBien.cloneNode(true);
+        
+        // Limpiar valores del nuevo bien
+        nuevoBien.querySelector('.bien-select').value = '';
+        nuevoBien.querySelector('input[name="cantidad[]"]').value = '1';
+        nuevoBien.querySelector('.detalle-bien').style.display = 'none';
+        
+        // Agregar botón para eliminar
+        const btnEliminar = document.createElement('button');
+        btnEliminar.type = 'button';
+        btnEliminar.className = 'btn btn-sm btn-danger mt-2';
+        btnEliminar.innerHTML = '<i class="bi bi-trash"></i> Eliminar';
+        btnEliminar.onclick = function() {
+            this.closest('.bien-item').remove();
+        };
+        nuevoBien.appendChild(btnEliminar);
+        
+        container.appendChild(nuevoBien);
+    }
+</script>
+{% endblock %}
+
